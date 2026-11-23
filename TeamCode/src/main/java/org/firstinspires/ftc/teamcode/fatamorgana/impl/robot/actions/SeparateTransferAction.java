@@ -5,6 +5,8 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.actio
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.StopperPose.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.yuriactions.YuriActions.*;
 
+import static utility.actionbase.actions.Actions.delay;
+
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.actions.IntakeActions;
 
 import utility.actionbase.runners.SequentialActionRunner;
@@ -14,11 +16,15 @@ public class SeparateTransferAction extends SequentialActionRunner {
         super(
                 setStopper(FLOW),
 
-                transfer().after(50),
+                IntakeActions.setTransfer(1).also(transfer()).after(50),
 
                 intake().empty(),
 
-                IntakeActions.stop().after(2000)
+                delay(600),
+
+                setStopper(STOP).also(intake().setIntakeStop(false))
+
+
         );
     }
 }

@@ -29,6 +29,7 @@ public class IntakeSubsystem extends Subsystem {
     private boolean lastResult = false;
     private boolean wasLastDetected = false;
     private final ElapsedTime elapsedTime = new ElapsedTime();
+    private boolean intakeStop = false;
 
     private static final IntakeSubsystem intake = new IntakeSubsystem();
 
@@ -161,5 +162,13 @@ public class IntakeSubsystem extends Subsystem {
             FataMain.getTelemetry().addData("beamBackState", !intakeBeamBack.getState());
             FataMain.getTelemetry().addData("ball count", ballCount);
         });
+    }
+
+    public boolean getIntakeStop(){
+        return intakeStop;
+    }
+
+    public Action setIntakeStop(boolean intakeStop) {
+        return simply(() -> this.intakeStop = intakeStop);
     }
 }

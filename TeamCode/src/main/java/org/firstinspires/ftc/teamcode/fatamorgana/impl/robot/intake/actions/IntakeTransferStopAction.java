@@ -12,6 +12,7 @@ import utility.actionbase.runners.ParallelActionRunner;
 public class IntakeTransferStopAction extends ParallelActionRunner {
     IntakeTransferStopAction(){
         super(
+                intake().setIntakeStop(true),
                 setIntake(stopSpeed),
                 setTransfer(stopSpeed)
         );

@@ -6,14 +6,15 @@ import com.bylazar.configurables.annotations.Configurable;
 public class YuriConstants {
     //pf
     public static double f = 0.00038;
-    public static double p = 0.0013;
+    public static double p = 0.0131;
     public static double bigPF = 0.01;
     public static double bigFF = 0.008;
     public static double bigFR = 0.00006;
     public static double bigPR  = 0.00006;
     public static double pidSwitch = 1000000;
     //ks,kv,ka
-    public static double kS = 1.137;
+    public static double kS = 1.1759;
+    public static Double kV = 0.0049;
     public static double overrideTarget = -1;
     public static double maxBangConstants = 1;
     public static double cmToInches = 0.393701;
@@ -23,8 +24,8 @@ public class YuriConstants {
     public static double hoodClosed = 0.2;
 
     public static double stopperDebug = -1;
-    public static double stopperStop = 0.72;
-    public static double stopperFlow = 0.82;
+    public static double stopperStop = 0.43;
+    public static double stopperFlow = 0.52;
 
     public static double shooterOffset = 0.0;
     public static double shooterHeight = 9.7638;

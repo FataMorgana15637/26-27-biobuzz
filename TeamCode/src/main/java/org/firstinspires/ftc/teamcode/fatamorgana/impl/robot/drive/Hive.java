@@ -66,9 +66,9 @@ public enum Hive {
     }
 
     public Pose getTarget(double x){
-        double targetX =  targetLeft + (x - maxLeft)
+        double targetX =  targetRight + (x - maxLeft)
                 / (maxRight - maxLeft)
-                * (targetRight - targetLeft);
+                * (targetLeft - targetRight);
         return new Pose(targetX, y, 0);
     }
 

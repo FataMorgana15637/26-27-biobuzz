@@ -13,4 +13,8 @@ public class RobotActions {
         return new SeparateIntakeAction();
     }
 
+    public static StopperUnstuckAction stopperUnstuck(){
+        return new StopperUnstuckAction();
+    }
+
 }

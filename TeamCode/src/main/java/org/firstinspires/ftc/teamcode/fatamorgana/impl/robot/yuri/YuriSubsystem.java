@@ -37,7 +37,6 @@ public class YuriSubsystem extends Subsystem {
     private StopperPose stopperPose = STOP;
     private YuriState yuriState = SEPARATE;
     private boolean shoot = true;
-    private double kv = 0.0;
     private final InterpLUT distanceToMotorLUT = new InterpLUT();
     private final InterpLUT motorLUT = new InterpLUT();
     private final InterpLUT hoodLUT = new InterpLUT();
@@ -45,7 +44,7 @@ public class YuriSubsystem extends Subsystem {
     private final InterpLUT kvLUT = new InterpLUT();
     private final FeedForwardController feedForwardController = new FeedForwardController(
             () -> kS,
-            () -> kvLUT.get(Range.clip(yuriMotors.getVelocity(), 1000.01, 2699.9))      ,
+            () -> kV      ,
             () -> p
     );
 
@@ -74,20 +73,15 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private YuriSubsystem() {
-        distanceToMotorLUT.add(50 * cmToInches, 310);
-        distanceToMotorLUT.add(100 * cmToInches, 390);
-        distanceToMotorLUT.add(150 * cmToInches, 500);
-        distanceToMotorLUT.add(200 * cmToInches, 580);
-        distanceToMotorLUT.add(250 * cmToInches, 657);
-        distanceToMotorLUT.add(300 * cmToInches, 780);
+        motorLUT.add(32.3, 1800);
+        motorLUT.add(40, 1930);
+        motorLUT.add(54, 1990);
+        motorLUT.add(56.12, 2000);
+        motorLUT.add(62.75, 2065);
+        motorLUT.add(75, 2155);
+        motorLUT.add(78.9, 2200);
 
-        kvLUT.add(1000, 0.0043);
-        kvLUT.add(2000, 0.0043);
-        kvLUT.add(2340, 0.0044);
-        kvLUT.add(2700, 0.0044);
-
-        distanceToMotorLUT.createLUT();
-        kvLUT.createLUT();
+        motorLUT.createLUT();
     }
 
     @Override
@@ -95,7 +89,7 @@ public class YuriSubsystem extends Subsystem {
         yuriMotorOne = getDcMotorEx("yuri");
 //        yuriMotorTwo = getDcMotorEx("yuriTwo");
         yuriMotors = getMotorGroup(yuriMotorOne/*, yuriMotorTwo*/);
-//        hood = getServo("hood");
+        hood = getServo("hood");
         stopper = getServo("stopper");
         yuriMotorOne.setInverted(false);
 //        yuriMotorTwo.setInverted(true);
@@ -117,8 +111,8 @@ public class YuriSubsystem extends Subsystem {
 
     @Override
     public void loop() {
-//        scoreCalc().schedule();
-//        hoodUpdate().schedule();
+        scoreCalc().schedule();
+        hoodUpdate().schedule();
         stopperUpdate().schedule();
         motorUpdate().schedule();
         telemetryUpdate().schedule();
@@ -260,7 +254,7 @@ public class YuriSubsystem extends Subsystem {
             double voltage = feedForwardController.update(yuriTarget);
             double batteryVoltage = FataMain.getCurrentOpMode()
                     .hardwareMap.voltageSensor.iterator().next().getVoltage();
-            double power = voltage / batteryVoltage;
+            double power = yuriTarget.get() == 0 ? 0 : voltage / batteryVoltage;
             yuriMotors.set(power);
         });
     }
@@ -352,7 +346,7 @@ public class YuriSubsystem extends Subsystem {
             FataMain.getTelemetry().addData("stopper", stopper.get());
 //            FataMain.getTelemetry().addData("hood", hood.get());
             FataMain.getTelemetry().addData("ballVelocity", calcScoreBallVelocity());
-            FataMain.getTelemetry().addData("yuriVElocity", ballToYuriVelocity(calcScoreBallVelocity()));
+//            FataMain.getTelemetry().addData("yuriVElocity", ballToYuriVelocity(calcScoreBallVelocity()));
             FataMain.getTelemetry().addData("targetDist", getTargetDist());
             FataMain.getTelemetry().addData("natural hood angle", calcHoodAngle());
             FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));

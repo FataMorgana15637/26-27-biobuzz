@@ -32,4 +32,8 @@ public class IntakeActions {
     public static Action stop(){
         return new IntakeTransferStopAction();
     }
+
+    public static Action stopperUnstuck(){
+        return new IntakeStopperUnstuckAction();
+    }
 }

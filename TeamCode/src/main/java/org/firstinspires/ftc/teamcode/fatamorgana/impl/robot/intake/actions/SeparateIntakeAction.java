@@ -17,7 +17,7 @@ public class SeparateIntakeAction extends SequentialActionRunner {
                 intake().floatTransfer(),
 
                 repeatUntil(
-                        () -> intake().isFull(),
+                        () -> intake().isFull() || intake().getIntakeStop(),
 
                         () -> setIntake(intakeSpeed)
                                 .also(setTransfer(transferIntakeSpeed))

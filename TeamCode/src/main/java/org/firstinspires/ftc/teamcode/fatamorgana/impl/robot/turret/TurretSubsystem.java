@@ -8,12 +8,12 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriCon
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMaxTicks;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMinAngle;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMinTicks;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.overrideTarget;
 
 import static utility.actionbase.actions.Actions.simply;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.PwmControl;
+import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoExGroup;
 
@@ -71,14 +71,19 @@ public class TurretSubsystem extends Subsystem {
     }
     private Action servoUpdate() {
         return simply(() -> {
-            Supplier<Double> _target = () -> overrideTarget == -1 ? angleToServo(target.get()) : overrideTarget;
+            Supplier<Double> _target = () -> overrideTarget == -1 ? angleToServo(target.get()) : angleToServo(overrideTarget);
             turretServos.set(debug == -1 ? _target.get() : debug);
         });
     }
 
     private double angleToServo(double angle) {
-        return (angle - minDeg) /
-                (maxDeg - minDeg);
+        angle -= turretOffset;
+        if (angle > 360 + maxDeg){
+            angle -= 360;
+        }
+        angle = Range.clip(angle, maxDeg, minDeg);
+
+        return (angle - minDeg) / (maxDeg - minDeg);
     }
 
     public double getTurretAngle() {
@@ -93,10 +98,7 @@ public class TurretSubsystem extends Subsystem {
                 ) - Math.toRadians(drive().getHeading())
         );
 
-        if (angle > 180) angle -= 360;
-        if (angle < 180) angle += 360;
-
-        angle = (angle + 180) % 360 - 180;
+        angle = (angle + 360) % 360 - 360;
 
         return angle;
     }
@@ -112,8 +114,7 @@ public class TurretSubsystem extends Subsystem {
     private Action aimToGoal() {
         return simply(() -> setTarget(
                 () -> turret().getDegreesTo(
-                        testPose
-//                        drive().getHive().getTarget(drive().x())
+                        drive().getHive().getTarget(drive().x())
                 )
         ));
     }

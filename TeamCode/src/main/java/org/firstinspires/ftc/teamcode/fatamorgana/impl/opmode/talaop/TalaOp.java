@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.gamepad.Game
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.actions.RobotActions.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveSubsystem.drive;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.FlowerSubsystem.flower;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeSubsystem.intake;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretSubsystem.turret;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriState.*;
@@ -57,10 +58,10 @@ public class TalaOp extends FataOpMode {
                 () -> yuri().getYuriState() == SEPARATE,
                 () -> empty(),
                 () -> turret().setTurretMode(SCORE)
-        )).create();
+        ));
 
         button(() -> gamepad1.right_trigger > 0.3).whenPressed(() ->
-                        separateIntake()
+                intake().setIntakeStop(false).then(separateIntake())
         ).create();
 
         button(() -> gamepad1.triangle).whenPressed(() ->
@@ -81,14 +82,20 @@ public class TalaOp extends FataOpMode {
         button(() -> gamepad1.share).whenPressed(() ->
                 drive().resetHeading(Math.toRadians(90))
         ).create();
+
+        button(() -> gamepad1.dpad_right).whenPressed(() ->
+                stopperUnstuck()
+        ).create();
     }
 
     @Override
     protected void onLoop() {
+        double mult = FataMain.getAllianceColour() == AllianceColour.BLUE ? 1 : -1;
+        mult *= gamepad1.right_trigger_pressed ? 0.3 : 1;
         drive().TeleOpDrive(
-                -gamepad1.left_stick_y,
-                -gamepad1.left_stick_x,
-                -gamepad1.right_stick_x
+                gamepad1.left_stick_y * mult,
+                gamepad1.left_stick_x * mult,
+                gamepad1.right_stick_x * mult
         );
     }
 
