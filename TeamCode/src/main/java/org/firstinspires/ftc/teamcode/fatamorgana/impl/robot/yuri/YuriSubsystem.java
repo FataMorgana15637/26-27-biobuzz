@@ -112,7 +112,7 @@ public class YuriSubsystem extends Subsystem {
     @Override
     public void loop() {
         scoreCalc().schedule();
-        hoodUpdate().schedule();
+//        hoodUpdate().schedule();
         stopperUpdate().schedule();
         motorUpdate().schedule();
         telemetryUpdate().schedule();
