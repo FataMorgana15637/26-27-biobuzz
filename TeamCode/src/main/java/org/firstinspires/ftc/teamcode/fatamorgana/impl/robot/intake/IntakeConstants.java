@@ -12,7 +12,7 @@ public class IntakeConstants {
     public static double transferOuttakeSpeed = outtakeSpeed;
     public static double stopSpeed = 0.0;
     public static double transferStopSpeed = stopSpeed;
-
+//
     public static double servoInit = 0.34;
     public static double servoIntake = 0.22;
     public static double servoUp = 0.34 ;
