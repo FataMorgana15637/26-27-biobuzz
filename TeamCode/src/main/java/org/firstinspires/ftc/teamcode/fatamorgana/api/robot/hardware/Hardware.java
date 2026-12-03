@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware;
 
 import androidx.annotation.NonNull;
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.decoy.Decoy
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.decoy.DecoyLimelight3A;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.decoy.DecoyMotorEx;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.decoy.DecoyNormalizedColourSensor;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 public interface Hardware {
     default boolean isHardwareEnabled() {
@@ -140,4 +142,9 @@ public interface Hardware {
         return colorV3;
     }
 
+    default GoBildaPinpointDriver getPinpoint() {
+        return FataMain.getCurrentOpMode().hardwareMap.get(
+                GoBildaPinpointDriver.class, Constants.localizerConfig.name.get()
+        );
+    }
 }

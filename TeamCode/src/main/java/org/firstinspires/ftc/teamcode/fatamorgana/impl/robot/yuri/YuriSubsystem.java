@@ -89,7 +89,7 @@ public class YuriSubsystem extends Subsystem {
         yuriMotorOne = getDcMotorEx("yuri");
 //        yuriMotorTwo = getDcMotorEx("yuriTwo");
         yuriMotors = getMotorGroup(yuriMotorOne/*, yuriMotorTwo*/);
-        hood = getServo("hood");
+//        hood = getServo("hood");
         stopper = getServo("stopper");
         yuriMotorOne.setInverted(false);
 //        yuriMotorTwo.setInverted(true);
@@ -111,7 +111,7 @@ public class YuriSubsystem extends Subsystem {
 
     @Override
     public void loop() {
-        scoreCalc().schedule();
+//        scoreCalc().schedule();
 //        hoodUpdate().schedule();
         stopperUpdate().schedule();
         motorUpdate().schedule();

@@ -8,6 +8,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.skeletonarmy.marrow.zones.Point;
 import com.skeletonarmy.marrow.zones.PolygonZone;
 
@@ -27,7 +28,7 @@ public class DriveSubsystem extends Subsystem {
 
     public static Follower follower;
     private Pose currentPose;
-
+    private GoBildaPinpointDriver pinpoint;
     private final PolygonZone audienceLaunchZone = new PolygonZone(
             new Point(24, 48),
             new Point(24, 24),
@@ -59,6 +60,8 @@ public class DriveSubsystem extends Subsystem {
     @Override
     public void opModeInit() {
         follower = Constants.createFollower(FataMain.getCurrentOpMode().hardwareMap);
+        pinpoint = getPinpoint();
+        pinpoint.resetPosAndIMU();
     }
 
     @Override
@@ -75,6 +78,8 @@ public class DriveSubsystem extends Subsystem {
         FataMain.getTelemetry().addData("pose", currentPose);
         FataMain.getTelemetry().addData("hive Pose", yuri().getHiveTarget());
         FataMain.getTelemetry().addData("hive", getHive().name());
+        FataMain.getTelemetry().addData("heading", getHeading());
+        FataMain.getTelemetry().addData("zone", canSeeHive());
     }
 
     @Override

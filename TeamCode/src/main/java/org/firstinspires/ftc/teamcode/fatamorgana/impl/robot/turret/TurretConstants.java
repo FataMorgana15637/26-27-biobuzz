@@ -12,4 +12,5 @@ public class TurretConstants {
     public static double minDeg = -30;
     public static double overrideTarget = -1;
     public static double turretOffset = 0;
+    public static double maxTick = 0.91;
 }

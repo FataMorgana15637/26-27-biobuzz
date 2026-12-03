@@ -27,7 +27,6 @@ import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.FlowerPose;
 public class TalaOp extends FataOpMode {
     @Override
     protected void onInit() {
-        drive().setPose(new Pose(72, 0 + DriveConstants.robotLength/2, Math.toRadians(90)));
         FataMain.setAllianceColor(AllianceColour.RED);
     }
 
@@ -38,6 +37,8 @@ public class TalaOp extends FataOpMode {
 
     @Override
     protected void onPlay() {
+        drive().setPose(new Pose(72, 0 + DriveConstants.robotLength/2, Math.toRadians(90)));
+
         button(() -> gamepad1.right_bumper).whenPressed(() ->
                 turret().setTurretMode(SCORE)
                                 .also(observe(

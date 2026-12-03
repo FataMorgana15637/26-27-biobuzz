@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake;
 
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeConstants.servoDebug;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeConstants.waitTime;
 import static utility.actionbase.actions.Actions.simply;
 
 import com.qualcomm.robotcore.hardware.DigitalChannel;
@@ -66,7 +67,7 @@ public class IntakeSubsystem extends Subsystem {
     @Override
     public void loop() {
         intakeUpdate().schedule();
-//        servoUpdate().schedule();
+        servoUpdate().schedule();
         beamUpdate().schedule();
         telemtryUpdate().schedule();
     }
@@ -116,16 +117,10 @@ public class IntakeSubsystem extends Subsystem {
         return simply(() -> {
             intakeBeamState = !intakeBeamFront.getState() || !intakeBeamBack.getState();
             if (intakeBeamState){
-                if (elapsedTime.milliseconds() <= IntakeConstants.waitTime) {
-                    intakeBeamState = false;
-                    return;
-                };
-
-                if (!lastResult && intakeBeamState && ballCount < 4){
-                    ballCount ++;
-                }
-                elapsedTime.reset();
+                ballCount = elapsedTime.milliseconds() > waitTime ? 4 : 0;
             }
+            elapsedTime.reset();
+
         });
     }
     public Action empty() {

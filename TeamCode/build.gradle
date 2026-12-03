@@ -1,20 +1,22 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        google()
+        maven {
+            url "https://repo.dairy.foundation/releases"
+        }
+    }
+    dependencies {
+        classpath "dev.frozenmilk:Load:0.3.2"
+    }
+}
+
 apply plugin: 'com.android.application'
+apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
-//
-// build.gradle in TeamCode
-//
-// Most of the definitions for building your module reside in a common, shared
-// file 'build.common.gradle'. Being factored in this way makes it easier to
-// integrate updates to the FTC into your code. If you really need to customize
-// the build definitions, you can place those customizations in this file, but
-// please think carefully as to whether such customizations are really necessary
-// before doing so.
-
-// Custom definitions may go here
-
-// Include common definitions from above.
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
+
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
@@ -55,12 +57,15 @@ dependencies {
 //    implementation "com.acmerobotics.dashboard:dashboard:0.5.1" // FTC Dashboard
 
     // Pedro Pathing
-    implementation 'com.pedropathing:revhub:3.0.0'
-    implementation 'com.pedropathing:tuning:1.0.0' // AutoTune (see Tuning.java)
+    implementation 'com.pedropathing:revhub:3.0.2'
+    implementation 'com.pedropathing:tuning:1.0.3' // AutoTune (see Tuning.java)
 
     // Panels Dashboard
-    implementation "com.bylazar:fullpanels:1.0.18"
+    implementation "com.bylazar:fullpanels:1.0.20"
 
     //Marrow
-    implementation 'com.skeletonarmyftc.marrow:core:1.2.1'
+    implementation 'com.skeletonarmyftc.marrow:core:1.2.5'
+
+    //Sloth
+    implementation("dev.frozenmilk.sinister:Sloth:0.3.2")
 }

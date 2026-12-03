@@ -4,15 +4,10 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveS
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretConstants.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.PASS;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.SCORE;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMaxAngle;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMaxTicks;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMinAngle;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.hoodMinTicks;
 
 import static utility.actionbase.actions.Actions.simply;
 
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoExGroup;
@@ -43,6 +38,8 @@ public class TurretSubsystem extends Subsystem {
     public void hardwareInit() {
         servoR = getServo("servoR");
         servoL = getServo("servoL");
+        servoR.setInverted(true);
+        servoL.setInverted(true);
 
         turretServos = getServoGroup(servoR, servoL);
     }
@@ -77,13 +74,9 @@ public class TurretSubsystem extends Subsystem {
     }
 
     private double angleToServo(double angle) {
-        angle -= turretOffset;
-        if (angle > 360 + maxDeg){
-            angle -= 360;
-        }
-        angle = Range.clip(angle, maxDeg, minDeg);
+        double t = (((angle - 90 + 360) % 360) / 360) * maxTick;
 
-        return (angle - minDeg) / (maxDeg - minDeg);
+        return Range.clip(t, 0.0, maxTick);
     }
 
     public double getTurretAngle() {
