@@ -42,7 +42,6 @@ public class FataRobot {
         for (Subsystem s : subsystems) if (s.isEnabled()) s.opModeInit();
 //        PhotonCore.CONTROL_HUB.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
 //        PhotonCore.EXPANSION_HUB.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
-//        PhotonCore.experimental.setMaximumParallelCommands(8);
 //        PhotonCore.PARALLELIZE_SERVOS = false;
     }
 
