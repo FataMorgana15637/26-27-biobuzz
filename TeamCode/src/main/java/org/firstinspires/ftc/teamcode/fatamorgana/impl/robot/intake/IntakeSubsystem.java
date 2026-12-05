@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
 
@@ -42,6 +43,8 @@ public class IntakeSubsystem extends Subsystem {
     public void hardwareInit() {
         intakeMotor = getDcMotorEx("intake");
         transferMotor = getDcMotorEx("transfer");
+        intakeMotor.setCachingTolerance(0.01);
+        transferMotor.setCachingTolerance(0.01);
 
         intakeServo = getServo("intakeServo");
 
@@ -57,6 +60,11 @@ public class IntakeSubsystem extends Subsystem {
     @Override
     public void opModeInit() {
 
+    }
+
+    @Override
+    public void initLoop() {
+        servoUpdate().schedule();
     }
 
     @Override
@@ -116,7 +124,7 @@ public class IntakeSubsystem extends Subsystem {
     private Action beamUpdate() {
         return simply(() -> {
             intakeBeamState = !intakeBeamFront.getState() || !intakeBeamBack.getState();
-            if (intakeBeamState){
+            if (intakeBeamState) {
                 ballCount = elapsedTime.milliseconds() > waitTime ? 4 : 0;
             }
             elapsedTime.reset();
@@ -149,6 +157,9 @@ public class IntakeSubsystem extends Subsystem {
                 transferMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT)
         );
     }
+    public double getTransferAmp(){
+        return transferMotor.getCurrent(CurrentUnit.AMPS);
+    }
 
     private Action telemtryUpdate(){
         return simply(() -> {
@@ -156,6 +167,7 @@ public class IntakeSubsystem extends Subsystem {
             FataMain.getTelemetry().addData("beamFrontState", !intakeBeamFront.getState());
             FataMain.getTelemetry().addData("beamBackState", !intakeBeamBack.getState());
             FataMain.getTelemetry().addData("ball count", ballCount);
+            FataMain.getTelemetry().addData("transfer", transferMotor.getCurrent(CurrentUnit.AMPS));
         });
     }
 

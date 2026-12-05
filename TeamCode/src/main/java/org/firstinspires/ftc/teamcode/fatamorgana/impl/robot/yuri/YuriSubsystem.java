@@ -74,10 +74,10 @@ public class YuriSubsystem extends Subsystem {
 
     private YuriSubsystem() {
         motorLUT.add(32.3, 1800);
-        motorLUT.add(40, 1930);
-        motorLUT.add(54, 1990);
-        motorLUT.add(56.12, 2000);
-        motorLUT.add(62.75, 2065);
+        motorLUT.add(43.12, 2010);
+        motorLUT.add(53.8, 2070);
+        motorLUT.add(56.2, 2060);
+        motorLUT.add(61.3, 2040);
         motorLUT.add(75, 2155);
         motorLUT.add(78.9, 2200);
 
@@ -87,6 +87,7 @@ public class YuriSubsystem extends Subsystem {
     @Override
     public void hardwareInit() {
         yuriMotorOne = getDcMotorEx("yuri");
+        yuriMotorOne.setCachingTolerance(0.005);
 //        yuriMotorTwo = getDcMotorEx("yuriTwo");
         yuriMotors = getMotorGroup(yuriMotorOne/*, yuriMotorTwo*/);
 //        hood = getServo("hood");
@@ -101,6 +102,11 @@ public class YuriSubsystem extends Subsystem {
 
     @Override
     public void opModeInit() {
+
+    }
+
+    @Override
+    public void initLoop() {
 
     }
 

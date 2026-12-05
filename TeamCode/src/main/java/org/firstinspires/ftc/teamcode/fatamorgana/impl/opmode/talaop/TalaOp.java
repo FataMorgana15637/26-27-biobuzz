@@ -12,6 +12,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSub
 
 import static utility.actionbase.Action.empty;
 import static utility.actionbase.actions.Actions.observe;
+import static utility.actionbase.actions.Actions.simply;
 
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -22,12 +23,16 @@ import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.FataOpMode;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.actions.RobotActions;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.FlowerPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeServoPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.actions.IntakeActions;
 
 @TeleOp
 public class TalaOp extends FataOpMode {
     @Override
     protected void onInit() {
         FataMain.setAllianceColor(AllianceColour.RED);
+        flower().setTarget(FlowerPose.UP);
+        intake().setIntakePose(IntakeServoPose.INIT);
     }
 
     @Override
@@ -48,8 +53,8 @@ public class TalaOp extends FataOpMode {
                                 ))
         ).create();
 
-        button(() -> gamepad1.left_bumper).whenPressed(() ->
-                turret().setTurretMode(PASS)
+//        button(() -> gamepad1.left_bumper).whenPressed(() ->
+        /*        turret().setTurretMode(PASS)
                         .also(observe(
                                 () -> yuri().getYuriState() == SEPARATE,
                                 () -> separateTransfer(),
@@ -59,26 +64,29 @@ public class TalaOp extends FataOpMode {
                 () -> yuri().getYuriState() == SEPARATE,
                 () -> empty(),
                 () -> turret().setTurretMode(SCORE)
-        ));
+        )*/
+
+//        );
+
+        button(() -> gamepad1.cross).whenPressed(
+                () -> intake().setIntakeStop(true)
+                        .also(IntakeActions.stop())
+                        .also(flower().setTarget(FlowerPose.UP))
+        ).create();
+
+        button(() -> gamepad1.square).whenPressed(
+                () -> observe(
+                        () -> flower().getFlowerPose() == FlowerPose.INTAKE,
+                        () -> flower().setTarget(FlowerPose.UP),
+                        () -> flower().setTarget(FlowerPose.INTAKE)
+                                        .also(intake().setIntakeStop(false))
+                                        .then(separateIntake())
+                )
+        ).create();
 
         button(() -> gamepad1.right_trigger > 0.3).whenPressed(() ->
                 intake().setIntakeStop(false).then(separateIntake())
         ).create();
-
-        button(() -> gamepad1.triangle).whenPressed(() ->
-            yuri().setYuriState(CONTINUOUS)
-                    .also(constantTransfer())
-        ).create();
-
-        button(() -> gamepad1.circle).whenPressed(() ->
-                yuri().setYuriState(SEPARATE)
-        ).create();
-
-        button(() -> gamepad1.square).whenPressed(() ->
-                flower().setTarget(FlowerPose.INTAKE)).create();
-
-        button(() -> gamepad1.cross).whenPressed(() ->
-                flower().setTarget(FlowerPose.UP)).create();
 
         button(() -> gamepad1.share).whenPressed(() ->
                 drive().resetHeading(Math.toRadians(90))

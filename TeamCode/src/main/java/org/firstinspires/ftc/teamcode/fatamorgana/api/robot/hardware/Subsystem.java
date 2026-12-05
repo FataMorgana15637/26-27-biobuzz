@@ -12,6 +12,8 @@ public abstract class Subsystem implements Hardware {
 
     public abstract void opModeInit();
 
+    public abstract void initLoop();
+
     public abstract void play();
 
     public abstract void loop();

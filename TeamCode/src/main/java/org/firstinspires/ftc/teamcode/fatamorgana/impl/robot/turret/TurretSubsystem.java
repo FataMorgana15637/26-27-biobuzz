@@ -38,6 +38,8 @@ public class TurretSubsystem extends Subsystem {
     public void hardwareInit() {
         servoR = getServo("servoR");
         servoL = getServo("servoL");
+        servoR.setCachingTolerance(0.003);
+        servoL.setCachingTolerance(0.003);
         servoR.setInverted(true);
         servoL.setInverted(true);
 
@@ -46,6 +48,11 @@ public class TurretSubsystem extends Subsystem {
 
     @Override
     public void opModeInit() {
+
+    }
+
+    @Override
+    public void initLoop() {
 
     }
 
@@ -91,7 +98,7 @@ public class TurretSubsystem extends Subsystem {
                 ) - Math.toRadians(drive().getHeading())
         );
 
-        angle = (angle + 360) % 360 - 360;
+        angle = ((angle % 360) + 360) % 360;
 
         return angle;
     }
@@ -127,7 +134,7 @@ public class TurretSubsystem extends Subsystem {
     private Action telemetryUpdate(){
         return simply(() -> {
             FataMain.getTelemetry().addData("target", target.get());
-            FataMain.getTelemetry().addData("target to servo", target.get());
+            FataMain.getTelemetry().addData("target to servo", angleToServo(target.get()));
             FataMain.getTelemetry().addData("actual target", debug == -1 ? target.get()  : debug);
             FataMain.getTelemetry().addData("debug", debug);
 

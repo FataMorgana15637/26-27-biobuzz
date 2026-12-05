@@ -65,6 +65,11 @@ public class DriveSubsystem extends Subsystem {
     }
 
     @Override
+    public void initLoop() {
+
+    }
+
+    @Override
     public void play() {
         FataMain.getTelemetry().addData("pose", follower.pose());
     }

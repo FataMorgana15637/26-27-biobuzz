@@ -43,6 +43,11 @@ public class LamlamSubsystem extends Subsystem {
     }
 
     @Override
+    public void initLoop() {
+
+    }
+
+    @Override
     public void play() {
 
 

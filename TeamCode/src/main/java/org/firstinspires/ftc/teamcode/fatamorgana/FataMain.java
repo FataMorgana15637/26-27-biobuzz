@@ -63,6 +63,9 @@ public class FataMain {
     }
 
     public static void initLoop() {
+        actionScheduler.update();
+
+        robot.initLoop();
 //        PanelsTelemetry.INSTANCE.getTelemetry().update(currentOpMode.telemetry);
     }
 
