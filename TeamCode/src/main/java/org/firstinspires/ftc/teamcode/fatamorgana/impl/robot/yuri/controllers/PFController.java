@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri;
+package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers;
 
 import java.util.function.Supplier;
 

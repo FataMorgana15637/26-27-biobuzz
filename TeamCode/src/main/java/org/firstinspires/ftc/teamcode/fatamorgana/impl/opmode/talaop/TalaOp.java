@@ -7,7 +7,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.Flowe
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeSubsystem.intake;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretSubsystem.turret;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriState.*;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.YuriState.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSubsystem.yuri;
 
 import static utility.actionbase.Action.empty;
@@ -19,7 +19,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.AllianceColour;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.FataOpMode;
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.actions.RobotActions;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.FlowerPose;
 

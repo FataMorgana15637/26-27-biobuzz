@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.yuriactions;
 
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.HoodPose;
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.StopperPose;
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriState;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.HoodPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.StopperPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.YuriState;
 
 import utility.actionbase.Action;
 

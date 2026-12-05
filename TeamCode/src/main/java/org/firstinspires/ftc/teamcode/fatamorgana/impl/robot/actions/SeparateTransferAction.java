@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.actions;
 
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeSubsystem.intake;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.actions.IntakeActions.*;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.StopperPose.*;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.StopperPose.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.yuriactions.YuriActions.*;
 
 import static utility.actionbase.actions.Actions.delay;

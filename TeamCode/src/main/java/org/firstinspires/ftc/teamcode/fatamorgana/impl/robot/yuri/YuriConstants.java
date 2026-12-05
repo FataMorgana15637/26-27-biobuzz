@@ -27,7 +27,7 @@ public class YuriConstants {
     public static double stopperStop = 0.43;
     public static double stopperFlow = 0.52;
 
-    public static double shooterOffset = 0.0;
+    public static double shooterOffset = 1.51253;
     public static double shooterHeight = 9.7638;
     public static double g = 386.0886;
     public static double minBallVelocity;
