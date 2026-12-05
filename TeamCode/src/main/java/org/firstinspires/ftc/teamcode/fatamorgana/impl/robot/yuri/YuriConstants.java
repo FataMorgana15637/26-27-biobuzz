@@ -4,17 +4,14 @@ import com.bylazar.configurables.annotations.Configurable;
 
 @Configurable
 public class YuriConstants {
-    //pf
-    public static double f = 0.00038;
-    public static double p = 0.0131;
-    public static double bigPF = 0.01;
-    public static double bigFF = 0.008;
-    public static double bigFR = 0.00006;
-    public static double bigPR  = 0.00006;
-    public static double pidSwitch = 1000000;
     //ks,kv,ka
     public static double kS = 1.1759;
-    public static Double kV = 0.0049;
+    public static double kV = 0.0049;
+    public static double kP = 0.0131;
+    public static double kD = 0;
+    public static double kI = 0;
+
+
     public static double overrideTarget = -1;
     public static double maxBangConstants = 1;
     public static double cmToInches = 0.393701;
@@ -27,7 +24,7 @@ public class YuriConstants {
     public static double stopperStop = 0.43;
     public static double stopperFlow = 0.52;
 
-    public static double shooterOffset = 0.0;
+    public static double shooterOffset = 1.51253;
     public static double shooterHeight = 9.7638;
     public static double g = 386.0886;
     public static double minBallVelocity;
@@ -43,4 +40,5 @@ public class YuriConstants {
     public static double hoodMinAngle = Math.toRadians(26);
     public static double hoodMaxAngle = Math.toRadians(46);
 
+    public static double tuningVoltage;
 }

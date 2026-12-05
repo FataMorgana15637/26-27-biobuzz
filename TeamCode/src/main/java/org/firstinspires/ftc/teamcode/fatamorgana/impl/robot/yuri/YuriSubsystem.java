@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri;
 
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.util.Range;
-import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
@@ -11,6 +11,11 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.FeedForwardController;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.PFController;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.HoodPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.StopperPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.YuriState;
 
 import utility.actionbase.Action;
 
@@ -18,11 +23,10 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveS
 import static utility.actionbase.actions.Actions.simply;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretSubsystem.turret;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.StopperPose.STOP;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.yuriactions.YuriActions.setHood;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriState.*;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.StopperPose.STOP;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.YuriState.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants.*;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.HoodPose.*;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.HoodPose.*;
 
 import java.util.function.Supplier;
 
@@ -44,25 +48,12 @@ public class YuriSubsystem extends Subsystem {
     private final InterpLUT kvLUT = new InterpLUT();
     private final FeedForwardController feedForwardController = new FeedForwardController(
             () -> kS,
-            () -> kV      ,
-            () -> p
+            () -> kV,
+            () -> kP,
+            () -> kI,
+            () -> kD
     );
 
-    private final PFController pidUp = new PFController(
-            () -> p,
-            () -> f,
-            () -> bigPF,
-            () -> bigFF,
-            () -> pidSwitch
-    );
-
-    private final PFController pidDown = new PFController(
-            () -> p,
-            () -> f,
-            () -> bigPF,
-            () -> bigFF,
-            () -> pidSwitch
-    );
 
     private Supplier<Double> yuriTarget = () -> 0.0;
 
@@ -147,61 +138,22 @@ public class YuriSubsystem extends Subsystem {
 
     private Action hoodUpdate() {
         return simply(() -> hood.set(hoodDebug == -1 ?
-/*                angleToHood(
-                        Range.clip(
-                                getCalcHoodAngle(),
-                                Math.toDegrees(hoodMinAngle),
-                                Math.toDegrees(hoodMaxAngle)
-                        )
-                ) */hoodLUT.get(getTargetDist()) : hoodDebug
+            hoodLUT.get(getTargetDist()) : hoodDebug
         ));
     }
 
-    private double angleToHood(double angle) {
-        double t = (angle - Math.toDegrees(hoodMinAngle)) /
-                (Math.toDegrees(hoodMaxAngle) - Math.toDegrees(hoodMinAngle));
-        return hoodMinTicks + t * (hoodMaxTicks - hoodMinTicks);
+    private double hoodToAngle(double servo) {
+        double t = (servo - hoodMinTicks) /
+                (hoodMaxTicks - hoodMinTicks);
+
+        return hoodMinAngle + t * (hoodMaxAngle - hoodMinAngle);
     }
-
-    private Action stopperUpdate() {
-        return simply(() -> stopper.set(stopperDebug == -1 ?
-                stopperPose.get() : stopperDebug));
-    }
-
-//    private Action bang(Supplier<Double> target) {
-//        return simply(() -> {
-//            double error = Math.abs(yuriMotors.getVelocity() - target.get());
-//            if (error > tolerance) {
-//                if (yuriMotors.getVelocity() < target.get()) {
-//                    yuriMotors.set(maxBangConstants);
-//                } else yuriMotors.set(-maxBangConstants);
-//            }
-//        });
-//    }
-
-    private Action pf(Supplier<Double> target) {
-        return simply(() -> {
-            pidUp.setCurrentVelocity(yuriMotors.getVelocity());
-            pidDown.setCurrentVelocity(yuriMotors.getVelocity());
-            double power = target.get() - yuriMotors.getVelocity() >= 0 ?
-                    pidUp.update(target) :
-                    pidDown.update(target);
-            yuriMotors.set(power);
-
-            FataMain.getTelemetry().addData("power", power);
-        });
-    }
-
-
-//    private Action bangBangController(Supplier<Double> ofeksMom) {
-//        return pf(ofeksMom);
-//    }
-
 
     private Pose getShooterPose() {
         double theta = Math.toRadians(drive().getHeading());
-        double x = drive().x() - shooterOffset * Math.sin(theta);
-        double y = drive().y() + shooterOffset * Math.cos(theta);
+
+        double x = drive().x() - shooterOffset * Math.cos(theta);
+        double y = drive().y() - shooterOffset * Math.sin(theta);
 
         return new Pose(x, y, turret().getTurretAngle());
     }
@@ -217,6 +169,50 @@ public class YuriSubsystem extends Subsystem {
                 Math.pow(targetPose.y() - shooterPose.y(), 2));
     }
 
+    private double claulateAirtime() {
+        double distance = getTargetDist();
+        double angle = /*hoodToAngle(hoodLUT.get(distance))*/ Math.toRadians(75);
+        double heightDifference = hiveHeight - shooterHeight;
+
+        double velocity = Math.sqrt(
+                (g * distance * distance) /
+                        (2 * Math.pow(Math.cos(angle), 2) *
+                                (distance * Math.tan(angle) - heightDifference))
+        );
+
+        return  (
+                velocity * Math.sin(angle)
+                        + Math.sqrt(Math.pow(velocity * Math.sin(angle), 2)
+                        - 2 * heightDifference * g)
+        )/g;
+
+    }
+
+    private Pose velocityCompTarget(Pose target){
+        double airtime = claulateAirtime();
+        Pose shooterPose = getShooterPose();
+        Velocity velocity = drive().getVelocity();
+
+        double dx = target.x() - shooterPose.x();
+        double dy = target.y() - shooterPose.y();
+        double heading = Math.toRadians(drive().getHeading());
+
+        double turretVx = velocity.vx
+                + velocity.omega * shooterOffset * Math.sin(heading);
+
+        double turretVy = velocity.vy
+                - velocity.omega * shooterOffset * Math.cos(heading);
+
+        double compensatedX = dx - turretVx * airtime;
+        double compensatedY = dy - turretVy * airtime;
+
+        return new Pose(compensatedX, compensatedY, 0);
+    }
+
+    private Action stopperUpdate() {
+        return simply(() -> stopper.set(stopperDebug == -1 ?
+                stopperPose.get() : stopperDebug));
+    }
     private Pose getPassPose() {
         return drive().getPassTarget();
     }
@@ -224,44 +220,25 @@ public class YuriSubsystem extends Subsystem {
     public Pose getHiveTarget() {
         return drive().getHive().getTarget(drive().x());
     }
-
-//    private double getHiveHeight() {
-//        double hiveHeight;
-//        double x = getHiveTarget().x();
-//
-//        InterpLUT heightLUT;
-//        heightLUT = new InterpLUT();
-//
-//        heightLUT.add(0, 0); // TODO
-//        heightLUT.add(1, 0);
-//
-//        hiveHeight = heightLUT.get(x);
-//
-//        return hiveHeight;
-//    }
-
-    //    private double getHiveTrajectoryAngle() {
-//        double trajectory;
-//        double x = getHiveTarget().x();
-//
-//        InterpLUT trajectoryLUT;
-//        trajectoryLUT = new InterpLUT();
-//
-//        trajectoryLUT.add(0, 0); // TODO
-//        trajectoryLUT.add(1, 0);
-//
-//        trajectory = trajectoryLUT.get(x);
-//
-//        return trajectory;
-//    }
     private Action feedForward(Supplier<Double> yuriTarget) {
         return simply(() -> {
-            feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
-            double voltage = feedForwardController.update(yuriTarget);
-            double batteryVoltage = FataMain.getCurrentOpMode()
-                    .hardwareMap.voltageSensor.iterator().next().getVoltage();
-            double power = yuriTarget.get() == 0 ? 0 : voltage / batteryVoltage;
-            yuriMotors.set(power);
+            if (yuriTarget.get() == 0) {
+                yuriMotors.set(0);
+                feedForwardController.reset();
+            }
+
+            else {
+                feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
+
+                double output = feedForwardController.update(yuriTarget);
+
+                double batteryVoltage = FataMain.getCurrentOpMode()
+                        .hardwareMap.voltageSensor.iterator().next().getVoltage();
+
+                double compensatedOutput = output * (tuningVoltage / batteryVoltage);
+
+                yuriMotors.set(compensatedOutput);
+            }
         });
     }
 
@@ -360,6 +337,7 @@ public class YuriSubsystem extends Subsystem {
         });
     }
 
+//    }
 
     public double getPower() {
         return power;

@@ -1,4 +1,6 @@
-package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri;
+package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums;
+
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants;
 
 import java.util.function.DoubleSupplier;
 

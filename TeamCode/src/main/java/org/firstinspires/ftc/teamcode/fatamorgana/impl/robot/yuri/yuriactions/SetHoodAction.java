@@ -4,7 +4,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSub
 
 import static utility.actionbase.actions.Actions.simply;
 
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.HoodPose;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.HoodPose;
 
 import utility.actionbase.runners.SequentialActionRunner;
 
