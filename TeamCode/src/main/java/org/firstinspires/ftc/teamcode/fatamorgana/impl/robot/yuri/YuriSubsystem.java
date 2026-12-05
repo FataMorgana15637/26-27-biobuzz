@@ -176,26 +176,25 @@ public class YuriSubsystem extends Subsystem {
                 Math.pow(targetPose.y() - shooterPose.y(), 2));
     }
 
-    private double calculateBallVelocity() {
+    private double calculateAirtime() {
         double distance = getTargetDist();
-        double angle = hoodToAngle(hoodLUT.get(distance));
+        double angle = /*hoodToAngle(hoodLUT.get(distance))*/ Math.toRadians(15);
         double heightDifference = hiveHeight - shooterHeight;
 
-        return Math.sqrt(
+         double ballVelocity = Math.sqrt(
                 (g * distance * distance) /
                         (2 * Math.pow(Math.cos(angle), 2) *
                                 (distance * Math.tan(angle) - heightDifference))
         );
+
+        return distance /
+                (ballVelocity *
+                        Math.cos(angle)
+                );
     }
 
     private Pose velocityCompTarget(Pose target){
-        double airtime = getTargetDist() /
-                (calculateBallVelocity() *
-                        Math.cos(hoodToAngle(
-                                hoodLUT.get(getTargetDist()
-                                )
-                        ))
-                );
+        double airtime = calculateAirtime();
         Pose shooterPose = getShooterPose();
         Velocity velocity = drive().getVelocity();
 
