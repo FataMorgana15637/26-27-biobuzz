@@ -48,25 +48,12 @@ public class YuriSubsystem extends Subsystem {
     private final InterpLUT kvLUT = new InterpLUT();
     private final FeedForwardController feedForwardController = new FeedForwardController(
             () -> kS,
-            () -> kV      ,
-            () -> p
+            () -> kV,
+            () -> kP,
+            () -> kI,
+            () -> kD
     );
 
-    private final PFController pidUp = new PFController(
-            () -> p,
-            () -> f,
-            () -> bigPF,
-            () -> bigFF,
-            () -> pidSwitch
-    );
-
-    private final PFController pidDown = new PFController(
-            () -> p,
-            () -> f,
-            () -> bigPF,
-            () -> bigFF,
-            () -> pidSwitch
-    );
 
     private Supplier<Double> yuriTarget = () -> 0.0;
 
@@ -176,25 +163,27 @@ public class YuriSubsystem extends Subsystem {
                 Math.pow(targetPose.y() - shooterPose.y(), 2));
     }
 
-    private double calculateAirtime() {
+    private double claulateAirtime() {
         double distance = getTargetDist();
-        double angle = /*hoodToAngle(hoodLUT.get(distance))*/ Math.toRadians(15);
+        double angle = /*hoodToAngle(hoodLUT.get(distance))*/ Math.toRadians(75);
         double heightDifference = hiveHeight - shooterHeight;
 
-         double ballVelocity = Math.sqrt(
+        double velocity = Math.sqrt(
                 (g * distance * distance) /
                         (2 * Math.pow(Math.cos(angle), 2) *
                                 (distance * Math.tan(angle) - heightDifference))
         );
 
-        return distance /
-                (ballVelocity *
-                        Math.cos(angle)
-                );
+        return  (
+                velocity * Math.sin(angle)
+                        + Math.sqrt(Math.pow(velocity * Math.sin(angle), 2)
+                        - 2 * heightDifference * g)
+        )/g;
+
     }
 
     private Pose velocityCompTarget(Pose target){
-        double airtime = calculateAirtime();
+        double airtime = claulateAirtime();
         Pose shooterPose = getShooterPose();
         Velocity velocity = drive().getVelocity();
 
@@ -218,36 +207,6 @@ public class YuriSubsystem extends Subsystem {
         return simply(() -> stopper.set(stopperDebug == -1 ?
                 stopperPose.get() : stopperDebug));
     }
-//    private Action bang(Supplier<Double> target) {
-//        return simply(() -> {
-//            double error = Math.abs(yuriMotors.getVelocity() - target.get());
-//            if (error > tolerance) {
-//                if (yuriMotors.getVelocity() < target.get()) {
-//                    yuriMotors.set(maxBangConstants);
-//                } else yuriMotors.set(-maxBangConstants);
-//            }
-//        });
-
-//    }
-
-    private Action pf(Supplier<Double> target) {
-        return simply(() -> {
-            pidUp.setCurrentVelocity(yuriMotors.getVelocity());
-            pidDown.setCurrentVelocity(yuriMotors.getVelocity());
-            double power = target.get() - yuriMotors.getVelocity() >= 0 ?
-                    pidUp.update(target) :
-                    pidDown.update(target);
-            yuriMotors.set(power);
-
-            FataMain.getTelemetry().addData("power", power);
-        });
-    }
-
-//    private Action bangBangController(Supplier<Double> ofeksMom) {
-//        return pf(ofeksMom);
-
-
-
     private Pose getPassPose() {
         return drive().getPassTarget();
     }
@@ -255,44 +214,25 @@ public class YuriSubsystem extends Subsystem {
     public Pose getHiveTarget() {
         return drive().getHive().getTarget(drive().x());
     }
-
-//    private double getHiveHeight() {
-//        double hiveHeight;
-//        double x = getHiveTarget().x();
-//
-//        InterpLUT heightLUT;
-//        heightLUT = new InterpLUT();
-//
-//        heightLUT.add(0, 0); // TODO
-//        heightLUT.add(1, 0);
-//
-//        hiveHeight = heightLUT.get(x);
-//
-//        return hiveHeight;
-//    }
-
-    //    private double getHiveTrajectoryAngle() {
-//        double trajectory;
-//        double x = getHiveTarget().x();
-//
-//        InterpLUT trajectoryLUT;
-//        trajectoryLUT = new InterpLUT();
-//
-//        trajectoryLUT.add(0, 0); // TODO
-//        trajectoryLUT.add(1, 0);
-//
-//        trajectory = trajectoryLUT.get(x);
-//
-//        return trajectory;
-//    }
     private Action feedForward(Supplier<Double> yuriTarget) {
         return simply(() -> {
-            feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
-            double voltage = feedForwardController.update(yuriTarget);
-            double batteryVoltage = FataMain.getCurrentOpMode()
-                    .hardwareMap.voltageSensor.iterator().next().getVoltage();
-            double power = yuriTarget.get() == 0 ? 0 : voltage / batteryVoltage;
-            yuriMotors.set(power);
+            if (yuriTarget.get() == 0) {
+                yuriMotors.set(0);
+                feedForwardController.reset();
+            }
+
+            else {
+                feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
+
+                double output = feedForwardController.update(yuriTarget);
+
+                double batteryVoltage = FataMain.getCurrentOpMode()
+                        .hardwareMap.voltageSensor.iterator().next().getVoltage();
+
+                double compensatedOutput = output * (tuningVoltage / batteryVoltage);
+
+                yuriMotors.set(compensatedOutput);
+            }
         });
     }
 
