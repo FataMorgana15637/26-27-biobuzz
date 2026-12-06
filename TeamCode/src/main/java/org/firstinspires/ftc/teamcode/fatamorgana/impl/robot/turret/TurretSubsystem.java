@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveS
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretConstants.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.PASS;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.SCORE;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSubsystem.yuri;
 
 import static utility.actionbase.actions.Actions.simply;
 
@@ -115,6 +116,7 @@ public class TurretSubsystem extends Subsystem {
         return simply(() -> setTarget(
                 () -> turret().getDegreesTo(
                         drive().getHive().getTarget(drive().x())
+//                        yuri().getCompPose()
                 )
         ));
     }

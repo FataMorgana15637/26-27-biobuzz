@@ -49,9 +49,7 @@ public class YuriSubsystem extends Subsystem {
     private final FeedForwardController feedForwardController = new FeedForwardController(
             () -> kS,
             () -> kV,
-            () -> kP,
-            () -> kI,
-            () -> kD
+            () -> kP
     );
 
 
@@ -64,9 +62,9 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private YuriSubsystem() {
-        motorLUT.add(32.3, 1800);
+        motorLUT.add(32.3, 1900);
         motorLUT.add(43.12, 2010);
-        motorLUT.add(53.8, 2070);
+        motorLUT.add(53.8, 2000);
         motorLUT.add(56.2, 2060);
         motorLUT.add(61.3, 2040);
         motorLUT.add(75, 2155);
@@ -108,7 +106,7 @@ public class YuriSubsystem extends Subsystem {
 
     @Override
     public void loop() {
-//        scoreCalc().schedule();
+        scoreCalc().schedule();
 //        hoodUpdate().schedule();
         stopperUpdate().schedule();
         motorUpdate().schedule();
@@ -169,8 +167,16 @@ public class YuriSubsystem extends Subsystem {
                 Math.pow(targetPose.y() - shooterPose.y(), 2));
     }
 
-    private double claulateAirtime() {
-        double distance = getTargetDist();
+
+    private double getTargetDist(Pose pose) {
+        Pose shooterPose = getShooterPose();
+
+        return Math.sqrt(Math.pow(pose.x() - shooterPose.x(), 2) +
+                Math.pow(pose.y() - shooterPose.y(), 2));
+    }
+
+    private double claulateAirtime(Pose pose) {
+        double distance = getTargetDist(pose);
         double angle = /*hoodToAngle(hoodLUT.get(distance))*/ Math.toRadians(75);
         double heightDifference = hiveHeight - shooterHeight;
 
@@ -189,7 +195,7 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private Pose velocityCompTarget(Pose target){
-        double airtime = claulateAirtime();
+        double airtime = claulateAirtime(target);
         Pose shooterPose = getShooterPose();
         Velocity velocity = drive().getVelocity();
 
@@ -198,15 +204,34 @@ public class YuriSubsystem extends Subsystem {
         double heading = Math.toRadians(drive().getHeading());
 
         double turretVx = velocity.vx
-                + velocity.omega * shooterOffset * Math.sin(heading);
+                /*+ velocity.omega * shooterOffset * Math.sin(heading)*/;
 
         double turretVy = velocity.vy
-                - velocity.omega * shooterOffset * Math.cos(heading);
+                /*- velocity.omega * shooterOffset * Math.cos(heading)*/;
 
-        double compensatedX = dx - turretVx * airtime;
-        double compensatedY = dy - turretVy * airtime;
+        double compensatedX = target.x() - turretVx * airtime;
+        double compensatedY = target.y() - turretVy * airtime;
+
+        FataMain.getTelemetry().addData("Velocity X", velocity.vx);
+        FataMain.getTelemetry().addData("Velocity Y", velocity.vy);
+        FataMain.getTelemetry().addData("Angular Velocity", velocity.omega);
+        FataMain.getTelemetry().addData("Airtime", airtime);
+        FataMain.getTelemetry().addData("Turret Vx", turretVx);
+        FataMain.getTelemetry().addData("Turret Vy", turretVy);
+        FataMain.getTelemetry().addData("Compensation X", turretVx * airtime);
+        FataMain.getTelemetry().addData("Compensation Y", turretVy * airtime);
 
         return new Pose(compensatedX, compensatedY, 0);
+    }
+
+    public Pose getCompPose(){
+        Pose lastResult = velocityCompTarget(getHiveTarget());
+        for (int i = 0; i<3; i++){
+            lastResult = velocityCompTarget(lastResult);
+        }
+
+
+        return lastResult;
     }
 
     private Action stopperUpdate() {
@@ -222,25 +247,15 @@ public class YuriSubsystem extends Subsystem {
     }
     private Action feedForward(Supplier<Double> yuriTarget) {
         return simply(() -> {
-            if (yuriTarget.get() == 0) {
-                yuriMotors.set(0);
-                feedForwardController.reset();
-            }
-
-            else {
-                feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
-
-                double output = feedForwardController.update(yuriTarget);
-
-                double batteryVoltage = FataMain.getCurrentOpMode()
-                        .hardwareMap.voltageSensor.iterator().next().getVoltage();
-
-                double compensatedOutput = output * (tuningVoltage / batteryVoltage);
-
-                yuriMotors.set(compensatedOutput);
-            }
+            feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
+            double voltage = feedForwardController.update(yuriTarget);
+            double batteryVoltage = FataMain.getCurrentOpMode()
+                    .hardwareMap.voltageSensor.iterator().next().getVoltage();
+            double power = yuriTarget.get() == 0 ? 0 : voltage / batteryVoltage;
+            yuriMotors.set(power);
         });
     }
+
 
     private double calcHoodAngle() {
         boolean pass = turret().getTurretMode() == PASS;
@@ -313,9 +328,9 @@ public class YuriSubsystem extends Subsystem {
 
     private Action motorUpdate() {
         Supplier<Double> target = overrideTarget == -1 ? yuriTarget : () -> overrideTarget;
-        return power == 0 ?
+        return YuriConstants.power == 0 ?
                 feedForward(target) /*pf(yuriTarget)*/ :
-                simply(() -> yuriMotors.set(power));
+                simply(() -> yuriMotors.set(YuriConstants.power));
     }
 
     public double getYuriVelocity() {
@@ -324,7 +339,7 @@ public class YuriSubsystem extends Subsystem {
 
     private Action telemetryUpdate() {
         return simply(() -> {
-            FataMain.getTelemetry().addData("target", yuriTarget.get());
+            FataMain.getTelemetry().addData("target", overrideTarget == -1 ? yuriTarget.get() : overrideTarget);
             FataMain.getTelemetry().addData("currentVelocity", getYuriVelocity());
             FataMain.getTelemetry().addData("stopper", stopper.get());
 //            FataMain.getTelemetry().addData("hood", hood.get());

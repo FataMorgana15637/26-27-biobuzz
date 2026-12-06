@@ -5,6 +5,6 @@ import com.bylazar.configurables.annotations.Configurable;
 @Configurable
 public class FlowerConstants {
     public static double flowerDebug = -1;
-    public static double FlowerUp = 0.29;
+    public static double FlowerUp = 0.24;
     public static double FlowerIntake = 0.74;
 }
