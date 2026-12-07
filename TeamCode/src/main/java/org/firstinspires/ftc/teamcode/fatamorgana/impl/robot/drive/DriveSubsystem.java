@@ -8,7 +8,6 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.math.Pose;
-import com.pedropathing.math.Velocity;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.skeletonarmy.marrow.zones.Point;
 import com.skeletonarmy.marrow.zones.PolygonZone;
@@ -63,11 +62,6 @@ public class DriveSubsystem extends Subsystem {
         follower = Constants.createFollower(FataMain.getCurrentOpMode().hardwareMap);
         pinpoint = getPinpoint();
         pinpoint.resetPosAndIMU();
-    }
-
-    @Override
-    public void initLoop() {
-
     }
 
     @Override
@@ -138,9 +132,5 @@ public class DriveSubsystem extends Subsystem {
 
     public Action resetHeading(double heading) {
         return simply(() -> follower.setHeading(heading));
-    }
-
-    public Velocity getVelocity() {
-        return follower.velocity();
     }
 }
