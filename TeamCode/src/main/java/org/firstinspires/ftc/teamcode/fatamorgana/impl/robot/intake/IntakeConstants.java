@@ -13,9 +13,10 @@ public class IntakeConstants {
     public static double stopSpeed = 0.0;
     public static double transferStopSpeed = stopSpeed;
 //
-    public static double servoInit = 0.34;
-    public static double servoIntake = 0.22;
+    public static double servoInit = 0.44;
+    public static double servoIntake = 0.29;
     public static double servoUp = 0.34 ;
+    public static double servoFlower = 0.32;
     public static double servoDebug = -1;
     public static double holdSpeed = 0.4;
     public static int waitTime = 1000;

@@ -25,15 +25,19 @@ public class IntakeActions {
         return new ConstantIntakeAction();
     }
 
-    public static Action transfer(){
+    public static Action transfer() {
         return new IntakeTransferAction();
     }
 
-    public static Action stop(){
+    public static Action stop() {
         return new IntakeTransferStopAction();
     }
 
-    public static Action stopperUnstuck(){
+    public static Action stopperUnstuck() {
         return new IntakeStopperUnstuckAction();
+    }
+
+    public static AutoIntakeAction autoIntakeAction(){
+        return new AutoIntakeAction();
     }
 }

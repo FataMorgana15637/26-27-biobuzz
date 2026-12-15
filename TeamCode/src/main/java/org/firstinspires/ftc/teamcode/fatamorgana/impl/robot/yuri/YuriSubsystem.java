@@ -349,10 +349,15 @@ public class YuriSubsystem extends Subsystem {
             FataMain.getTelemetry().addData("natural hood angle", calcHoodAngle());
             FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));
             FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());
+            FataMain.getTelemetry().addData("error", getYuriTarget().get() - getYuriVelocity());
+            FataMain.getTelemetry().addData("isInVelocity", isInVelocity());
         });
     }
 
-//    }
+    public boolean isInVelocity(){
+        if (getYuriTarget().get() == 0) return false;
+        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < 50;
+    }
 
     public double getPower() {
         return power;

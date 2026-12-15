@@ -17,4 +17,5 @@ public class RobotActions {
         return new StopperUnstuckAction();
     }
 
+    public static AutoIntakeAction autoIntakeAction(){return new AutoIntakeAction();}
 }

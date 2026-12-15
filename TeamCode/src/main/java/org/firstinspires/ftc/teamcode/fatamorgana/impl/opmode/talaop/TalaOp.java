@@ -4,6 +4,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.gamepad.Game
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.actions.RobotActions.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveSubsystem.drive;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.FlowerSubsystem.flower;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeServoPose.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeSubsystem.intake;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretSubsystem.turret;
@@ -31,7 +32,7 @@ public class TalaOp extends FataOpMode {
     protected void onInit() {
         FataMain.setAllianceColor(AllianceColour.RED);
         flower().setTarget(FlowerPose.UP);
-        intake().setIntakePose(IntakeServoPose.INIT);
+        intake().setIntakePose(INIT);
     }
 
     @Override
@@ -41,7 +42,7 @@ public class TalaOp extends FataOpMode {
 
     @Override
     protected void onPlay() {
-        drive().setPose(new Pose(72, 0 + DriveConstants.robotLength/2, Math.toRadians(90)));
+        drive().setPose(drive().getLastPose());
 
         button(() -> gamepad1.right_bumper).whenPressed(() ->
                 turret().setTurretMode(SCORE)
@@ -67,9 +68,14 @@ public class TalaOp extends FataOpMode {
 
 //        );
 
-        button(() -> gamepad1.cross).whenPressed(
+        button(() -> gamepad1.circle).whenPressed(
                 () -> intake().setIntakeStop(true)
                         .also(IntakeActions.stop())
+                        .also(flower().setTarget(FlowerPose.UP))
+        ).create();
+
+        button(() -> gamepad1.cross).whenPressed(
+                () -> simply(() -> intake().setIntakePose(INIT))
                         .also(flower().setTarget(FlowerPose.UP))
         ).create();
 
@@ -79,6 +85,7 @@ public class TalaOp extends FataOpMode {
                         () -> flower().setTarget(FlowerPose.UP),
                         () -> flower().setTarget(FlowerPose.INTAKE)
                                         .also(intake().setIntakeStop(false))
+                                        .also(IntakeActions.setIntakePose(Flower))
                                         .then(separateIntake())
                 )
         ).create();

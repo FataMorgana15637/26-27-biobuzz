@@ -8,6 +8,8 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
+import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.skeletonarmy.marrow.zones.Point;
 import com.skeletonarmy.marrow.zones.PolygonZone;
@@ -22,31 +24,32 @@ import utility.actionbase.Action;
 public class DriveSubsystem extends Subsystem {
     private static final DriveSubsystem drive = new DriveSubsystem();
 
-    public static DriveSubsystem drive(){
+    public static DriveSubsystem drive() {
         return drive;
     }
 
     public static Follower follower;
+    private static Pose lastPose;
     private Pose currentPose;
     private GoBildaPinpointDriver pinpoint;
     private final PolygonZone audienceLaunchZone = new PolygonZone(
             new Point(24, 48),
             new Point(24, 24),
-            new Point(0,24),
-            new Point(0,0),
-            new Point(144,0),
-            new Point(144-24, 24),
-            new Point(144-24, 48),
+            new Point(0, 24),
+            new Point(0, 0),
+            new Point(144, 0),
+            new Point(144 - 24, 24),
+            new Point(144 - 24, 48),
             new Point(144, 0)
     );
     private final PolygonZone scoringLaunchZone = new PolygonZone(
             new Point(24, 144 - 48),
             new Point(24, 144 - 24),
-            new Point(0,144 - 24),
-            new Point(0,144),
-            new Point(144,144),
-            new Point(144-24, 144 - 24),
-            new Point(144-24, 144 - 48),
+            new Point(0, 144 - 24),
+            new Point(0, 144),
+            new Point(144, 144),
+            new Point(144 - 24, 144 - 24),
+            new Point(144 - 24, 144 - 48),
             new Point(144, 144)
     );
 
@@ -65,6 +68,11 @@ public class DriveSubsystem extends Subsystem {
     }
 
     @Override
+    public void initLoop() {
+
+    }
+
+    @Override
     public void play() {
         FataMain.getTelemetry().addData("pose", follower.pose());
     }
@@ -73,6 +81,7 @@ public class DriveSubsystem extends Subsystem {
     public void loop() {
         follower.update();
         currentPose = follower.pose();
+        lastPose = currentPose;
         robotZone.setPosition(x(), y());
         robotZone.setRotation(getHeading());
         FataMain.getTelemetry().addData("pose", currentPose);
@@ -80,6 +89,8 @@ public class DriveSubsystem extends Subsystem {
         FataMain.getTelemetry().addData("hive", getHive().name());
         FataMain.getTelemetry().addData("heading", getHeading());
         FataMain.getTelemetry().addData("zone", canSeeHive());
+        FataMain.getTelemetry().addData("is busy", follower.atParametricEnd());
+//        FataMain.getTelemetry().addData("endHeading", Math.toDegrees(follower.currentPath().get(1).heading()));
     }
 
     @Override
@@ -87,25 +98,25 @@ public class DriveSubsystem extends Subsystem {
 
     }
 
-    public double getHeading(){
+    public double getHeading() {
         return Math.toDegrees(follower.pose().heading());
     }
 
-    public Pose getPose(){
+    public Pose getPose() {
         return currentPose;
     }
 
-    public double x(){
+    public double x() {
         return currentPose.x();
     }
 
-    public double y(){
+    public double y() {
         return currentPose.y();
     }
 
-    public void TeleOpDrive(double forward,double lateral,double turn) {
+    public void TeleOpDrive(double forward, double lateral, double turn) {
         DrivePowers powers = ManualDrive.fieldCentric(forward, lateral, turn, Math.toRadians(getHeading()));
-        follower.manual(powers);
+        ManualDrive.driveOrHold(follower, powers);
     }
 
     public Hive getHive() {
@@ -118,19 +129,45 @@ public class DriveSubsystem extends Subsystem {
         return null;
     }
 
-    public boolean canSeeHive(){
+    public boolean canSeeHive() {
         return robotZone.isFullyInside(audienceLaunchZone) ||
                 robotZone.isFullyInside(scoringLaunchZone);
     }
+
     public Pose getPassTarget() {
         return null; //TODO
     }
 
-    public void setPose(Pose pose){
+    public void setPose(Pose pose) {
         follower.setPose(pose);
     }
 
     public Action resetHeading(double heading) {
         return simply(() -> follower.setHeading(heading));
+    }
+
+    public Pose getLastPose() {
+        return lastPose;
+    }
+
+    public Action follow(Path path) {
+        return simply(() -> {
+            follower.follow(path);
+        });
+    }
+
+    public Action hold(Pose pose){
+        return simply(() -> {
+            follower.hold(pose);
+        });
+    }
+
+    public boolean isBosy() {
+        return follower.isBusy();
+    }
+
+
+    public Velocity getVelocity() {
+        return follower.velocity();
     }
 }

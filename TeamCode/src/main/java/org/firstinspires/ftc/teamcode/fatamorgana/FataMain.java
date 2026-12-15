@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.fatamorgana;
 
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveSubsystem.drive;
+
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Drawing;
+import org.firstinspires.ftc.teamcode.fatamorgana.api.telemetry.drawing.Drawing;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.telemetry.MultipleTelemetry;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.AllianceColour;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.FataOpMode;
@@ -17,6 +19,8 @@ public class FataMain {
     private static AllianceColour allianceColour;
     private static ActionScheduler actionScheduler = new ActionScheduler();
     private static final FataRobot robot = new FataRobot();
+
+    private static Drawing drawing = new Drawing();
 
 //    private static PoseHistory poseHistory;
 
@@ -77,8 +81,9 @@ public class FataMain {
         actionScheduler.update();
 
         robot.loop();
-        Drawing.draw();
 
+        drawing.drawRobot(drive().x(), drive().y(), Math.toRadians(drive().getHeading()));
+        drawing.update();
 //        PanelsTelemetry.INSTANCE.getTelemetry().update(currentOpMode.telemetry);
     }
 

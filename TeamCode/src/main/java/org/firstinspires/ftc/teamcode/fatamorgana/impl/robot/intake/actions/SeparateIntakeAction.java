@@ -24,7 +24,8 @@ public class SeparateIntakeAction extends SequentialActionRunner {
                         () -> intake().isFull() || intake().getIntakeStop(),
 
                         () -> setIntake(intakeSpeed)
-                ).also(
+
+                        ).also(
                         repeatUntil(
                                 () -> intake().getTransferAmp() > IntakeConstants.ampSwitch || intake().getIntakeStop(),
                                 () -> setTransfer(transferIntakeSpeed)

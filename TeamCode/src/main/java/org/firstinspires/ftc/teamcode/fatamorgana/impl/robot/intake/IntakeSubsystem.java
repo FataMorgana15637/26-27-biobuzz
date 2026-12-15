@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
+import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -18,13 +19,15 @@ import utility.actionbase.Action;
 
 public class IntakeSubsystem extends Subsystem {
     private MotorEx intakeMotor;
+    private MotorEx intakeMotorUp;
+    private MotorGroup intakeMotors;
     private MotorEx transferMotor;
     private ServoEx intakeServo;
     private DigitalChannel intakeBeamFront;
     private DigitalChannel intakeBeamBack;
     private DigitalChannel outtakeBeamTop;
     private DigitalChannel outtakeBeamBottom;
-    private double intakePower = 0.0, transferPower = 0.0;
+    private double intakePower = 0.0, transferPower = 0.0, upIntakePower = 0.0;
     private IntakeServoPose intakePose = IntakeServoPose.INIT;
     private int ballCount = 0;
     private boolean intakeBeamState = false, outtakeBeamState = false;
@@ -42,9 +45,12 @@ public class IntakeSubsystem extends Subsystem {
     @Override
     public void hardwareInit() {
         intakeMotor = getDcMotorEx("intake");
+        intakeMotorUp = getDcMotorEx("upIntake");
+        intakeMotors = new MotorGroup(intakeMotor, intakeMotorUp);
         transferMotor = getDcMotorEx("transfer");
-        intakeMotor.setCachingTolerance(0.01);
-        transferMotor.setCachingTolerance(0.01);
+        intakeMotor.setCachingTolerance(0.1);
+        intakeMotorUp.setCachingTolerance(0.1);
+        transferMotor.setCachingTolerance(0.1);
 
         intakeServo = getServo("intakeServo");
 
@@ -54,6 +60,7 @@ public class IntakeSubsystem extends Subsystem {
         outtakeBeamTop = getDigitalChannel("outtakeBeamBack", false);
 
         intakeMotor.setInverted(true);
+        intakeMotorUp.setInverted(true);
         transferMotor.setInverted(true);
     }
 
@@ -85,9 +92,9 @@ public class IntakeSubsystem extends Subsystem {
 
     }
 
-    public void setIntakePower(double power) {
-        intakePower = power;
-    }
+    public void setIntakePower(double power) { intakePower = power; }
+
+    public void setUpIntake(double power) { upIntakePower = power; }
 
     public void setTransferPower(double power) {
         transferPower = power;
@@ -97,9 +104,9 @@ public class IntakeSubsystem extends Subsystem {
         return intakePower;
     }
 
-    public double getTransferPower() {
-        return transferPower;
-    }
+    public double getUpIntakePower() { return upIntakePower; }
+
+    public double getTransferPower() { return transferPower; }
 
     public void setIntakePose(IntakeServoPose intakePose) {
         this.intakePose = intakePose;
@@ -116,7 +123,7 @@ public class IntakeSubsystem extends Subsystem {
 
     private Action intakeUpdate() {
         return simply(() -> {
-            intakeMotor.set(getIntakePower());
+            intakeMotors.set(getIntakePower());
             transferMotor.set(getTransferPower());
         });
     }

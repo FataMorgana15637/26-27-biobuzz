@@ -42,7 +42,7 @@ public class FlowerSubsystem extends Subsystem {
     @Override
     public void loop() {
         flowerUpdate().schedule();
-        FataMain.getTelemetry().addData("pos", flowerPose.pose.get());
+//        FataMain.getTelemetry().addData("pos", flowerPose.pose.get());
     }
 
     @Override

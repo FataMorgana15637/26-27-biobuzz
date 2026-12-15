@@ -19,7 +19,7 @@ public class FataRobot {
            IntakeSubsystem.intake(),
             DriveSubsystem.drive(),
             YuriSubsystem.yuri(),
-            TurretSubsystem.turret(),
+            TurretSubsystem.turret().disable(),
             FlowerSubsystem.flower()
     };
 
