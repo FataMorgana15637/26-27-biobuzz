@@ -11,7 +11,7 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 @Configurable
-@TeleOp
+//@TeleOp
 public class ThisIsTheLastTunerISwear extends LinearOpMode {
     public static double manualPower = 0.0;
     public boolean closedLoop = false;

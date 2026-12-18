@@ -16,7 +16,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 
-@TeleOp(name = "FeedForward Tuner", group = "Tuning")
+//@TeleOp(name = "FeedForward Tuner", group = "Tuning")
 @Configurable
 public class FeedForwardTuner extends LinearOpMode {
 

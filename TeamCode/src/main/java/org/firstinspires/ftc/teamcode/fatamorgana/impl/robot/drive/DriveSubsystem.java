@@ -11,11 +11,15 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.IMU;
 import com.skeletonarmy.marrow.zones.Point;
 import com.skeletonarmy.marrow.zones.PolygonZone;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.AllianceColour;
+import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.OpModeType;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -23,15 +27,19 @@ import utility.actionbase.Action;
 
 public class DriveSubsystem extends Subsystem {
     private static final DriveSubsystem drive = new DriveSubsystem();
-
     public static DriveSubsystem drive() {
         return drive;
     }
 
     public static Follower follower;
-    private static Pose lastPose;
+    private Pose lastPose;
     private Pose currentPose;
     private GoBildaPinpointDriver pinpoint;
+    private IMU imu;
+    IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
+            RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+            RevHubOrientationOnRobot.UsbFacingDirection.UP
+    ));
     private final PolygonZone audienceLaunchZone = new PolygonZone(
             new Point(24, 48),
             new Point(24, 24),
@@ -53,7 +61,29 @@ public class DriveSubsystem extends Subsystem {
             new Point(144, 144)
     );
 
+    private final PolygonZone aim = new PolygonZone(
+            new Point(47, 34),
+            new Point(96, 34),
+            new Point(96, 23),
+            new Point(107, 23),
+            new Point(107, 0),
+            new Point(22, 0),
+            new Point(22, 23),
+            new Point(47, 23)
+    );
+
+    private final PolygonZone aimTEB = new PolygonZone(
+            new Point(47, 141.5 - 34),
+            new Point(96, 141.5 - 34),
+            new Point(96, 141.5 - 23),
+            new Point(107, 141.5 - 23),
+            new Point(107, 141.5),
+            new Point(22, 141.5),
+            new Point(22, 141.5 - 23),
+            new Point(47, 141.5 - 23)
+    );
     private final PolygonZone robotZone = new PolygonZone(10.3937, 14);
+    private boolean isFieldOriented = true;
 
     @Override
     public void hardwareInit() {
@@ -64,7 +94,10 @@ public class DriveSubsystem extends Subsystem {
     public void opModeInit() {
         follower = Constants.createFollower(FataMain.getCurrentOpMode().hardwareMap);
         pinpoint = getPinpoint();
-        pinpoint.resetPosAndIMU();
+        imu = FataMain.getCurrentOpMode().hardwareMap.get(IMU.class, "imu");
+        imu.initialize(parameters);
+
+        if (FataMain.getCurrentOpMode().getType() == OpModeType.AUTONOMOUS) pinpoint.resetPosAndIMU();
     }
 
     @Override
@@ -88,7 +121,7 @@ public class DriveSubsystem extends Subsystem {
         FataMain.getTelemetry().addData("hive Pose", yuri().getHiveTarget());
         FataMain.getTelemetry().addData("hive", getHive().name());
         FataMain.getTelemetry().addData("heading", getHeading());
-        FataMain.getTelemetry().addData("zone", canSeeHive());
+        FataMain.getTelemetry().addData("zone", aim());
         FataMain.getTelemetry().addData("is busy", follower.atParametricEnd());
 //        FataMain.getTelemetry().addData("endHeading", Math.toDegrees(follower.currentPath().get(1).heading()));
     }
@@ -115,8 +148,12 @@ public class DriveSubsystem extends Subsystem {
     }
 
     public void TeleOpDrive(double forward, double lateral, double turn) {
-        DrivePowers powers = ManualDrive.fieldCentric(forward, lateral, turn, Math.toRadians(getHeading()));
-        ManualDrive.driveOrHold(follower, powers);
+        DrivePowers powers;
+        if (isFieldOriented) powers = ManualDrive.fieldCentric(forward, lateral, turn, Math.toRadians(getHeading()));
+        else powers = ManualDrive.fieldCentric(forward, lateral, turn,
+                imu.getRobotYawPitchRollAngles()
+                .getYaw(AngleUnit.RADIANS) - Math.PI / 2);
+        follower.manual(powers);
     }
 
     public Hive getHive() {
@@ -143,7 +180,8 @@ public class DriveSubsystem extends Subsystem {
     }
 
     public Action resetHeading(double heading) {
-        return simply(() -> follower.setHeading(heading));
+         if(isFieldOriented) return simply(() -> follower.setHeading(heading));
+         else return simply(() -> imu.resetYaw());
     }
 
     public Pose getLastPose() {
@@ -162,11 +200,22 @@ public class DriveSubsystem extends Subsystem {
         });
     }
 
+    public boolean aim(){
+        return robotZone.isFullyInside(aim) || robotZone.isFullyInside(aimTEB);
+    }
+
     public boolean isBosy() {
         return follower.isBusy();
     }
 
+    public void setFieldOriented(boolean fieldOriented) {
+        isFieldOriented = fieldOriented;
+    }
 
+    public boolean fastBusy(){
+        return follower.tangentialVelocity() < Constants.foresightConfig.velocityConstraint.get()
+                && follower.distanceToEndpoint() < 4;
+    }
     public Velocity getVelocity() {
         return follower.velocity();
     }

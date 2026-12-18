@@ -25,7 +25,7 @@ public class TurretSubsystem extends Subsystem {
 
     private ServoEx servoR;
     private ServoEx servoL;
-
+    private double ENum = -1;
     private TurretMode turretMode = SCORE;
     private ServoExGroup turretServos;
 
@@ -76,7 +76,14 @@ public class TurretSubsystem extends Subsystem {
     }
     private Action servoUpdate() {
         return simply(() -> {
-            Supplier<Double> _target = () -> overrideTarget == -1 ? angleToServo(target.get()) : angleToServo(overrideTarget);
+            Supplier<Double> _target;
+            if (ENum == -1) {
+                _target =
+                        () -> overrideTarget == -1 ?
+                                angleToServo(target.get()) :
+                                angleToServo(overrideTarget);
+            }
+            else _target = () -> ENum;
             turretServos.set(debug == -1 ? _target.get() : debug);
         });
     }
@@ -131,6 +138,10 @@ public class TurretSubsystem extends Subsystem {
 
     public TurretMode getTurretMode() {
         return turretMode;
+    }
+
+    public void setENum(double ENum) {
+        this.ENum = ENum;
     }
 
     private Action telemetryUpdate(){

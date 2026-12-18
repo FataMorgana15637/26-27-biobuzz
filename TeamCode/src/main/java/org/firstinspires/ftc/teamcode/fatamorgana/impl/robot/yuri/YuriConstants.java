@@ -4,14 +4,19 @@ import com.bylazar.configurables.annotations.Configurable;
 
 @Configurable
 public class YuriConstants {
-    //ks,kv,ka
-    public static double kS = 1.1759;
-    public static Double kV = 0.0049;
-    public static double kP = 0.0131;
-    public static double kD = 0.00001;
-    public static double kI = 0;
-    public static double tuningVoltage = 12.808;
-
+//    //ks,kv,ka
+//    public static double kS = 1.1759;
+//    public static Double kV = 0.0049;
+//    public static double kP = 0.0131;
+//    public static double kD = 0.00001;
+//    public static double kI = 0;
+//    public static double tuningVoltage = 12.808;
+    public static double kp = 0.0018;
+    public static double kd = 0.0000125;
+    public static double alpha = 1;
+    public static double kv = 0.000368;
+    public static double ks = 0.07;
+    public static double pidSwitch = 60;
 
     public static double overrideTarget = -1;
     public static double maxBangConstants = 1;
@@ -40,5 +45,7 @@ public class YuriConstants {
     public static double hoodMaxTicks = 0.46;
     public static double hoodMinAngle = Math.toRadians(26);
     public static double hoodMaxAngle = Math.toRadians(46);
+
     public static double power = 0;
+    public static double warmingTarget = 2000.0;
 }

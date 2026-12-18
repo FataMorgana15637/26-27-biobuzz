@@ -23,7 +23,7 @@ public class IntakeSubsystem extends Subsystem {
     private MotorGroup intakeMotors;
     private MotorEx transferMotor;
     private ServoEx intakeServo;
-    private DigitalChannel intakeBeamFront;
+    private DigitalChannel beamBreak;
     private DigitalChannel intakeBeamBack;
     private DigitalChannel outtakeBeamTop;
     private DigitalChannel outtakeBeamBottom;
@@ -54,10 +54,10 @@ public class IntakeSubsystem extends Subsystem {
 
         intakeServo = getServo("intakeServo");
 
-        intakeBeamFront = getDigitalChannel("intakeBeamFront");
-        intakeBeamBack = getDigitalChannel("intakeBeamBack");
-        outtakeBeamBottom = getDigitalChannel("outtakeBeamBack", false);
-        outtakeBeamTop = getDigitalChannel("outtakeBeamBack", false);
+        beamBreak = getDigitalChannel("beamBreak");
+//        intakeBeamBack = getDigitalChannel("intakeBeamBack");
+//        outtakeBeamBottom = getDigitalChannel("outtakeBeamBack", false);
+//        outtakeBeamTop = getDigitalChannel("outtakeBeamBack", false);
 
         intakeMotor.setInverted(true);
         intakeMotorUp.setInverted(true);
@@ -130,12 +130,19 @@ public class IntakeSubsystem extends Subsystem {
 
     private Action beamUpdate() {
         return simply(() -> {
-            intakeBeamState = !intakeBeamFront.getState() || !intakeBeamBack.getState();
-            if (intakeBeamState) {
-                ballCount = elapsedTime.milliseconds() > waitTime ? 4 : 0;
+            intakeBeamState = beamBreak.getState();
+            if (!intakeBeamState) {
+                wasLastDetected = false;
+                ballCount = 0;
+                return;
             }
-            elapsedTime.reset();
 
+            if (!wasLastDetected){
+                elapsedTime.reset();
+                wasLastDetected = true;
+            }
+
+            ballCount = elapsedTime.milliseconds() >= waitTime ? 4 : 0;
         });
     }
     public Action empty() {
@@ -171,8 +178,7 @@ public class IntakeSubsystem extends Subsystem {
     private Action telemtryUpdate(){
         return simply(() -> {
             FataMain.getTelemetry().addData("intakeTarget", intakePower);
-            FataMain.getTelemetry().addData("beamFrontState", !intakeBeamFront.getState());
-            FataMain.getTelemetry().addData("beamBackState", !intakeBeamBack.getState());
+            FataMain.getTelemetry().addData("beamFrontState", beamBreak.getState());
             FataMain.getTelemetry().addData("ball count", ballCount);
             FataMain.getTelemetry().addData("transfer", transferMotor.getCurrent(CurrentUnit.AMPS));
         });

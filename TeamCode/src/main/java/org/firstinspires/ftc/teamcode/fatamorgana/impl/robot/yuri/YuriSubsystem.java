@@ -11,8 +11,7 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.FeedForwardController;
-import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.PFController;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.BangPFController;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.HoodPose;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.StopperPose;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.YuriState;
@@ -40,18 +39,27 @@ public class YuriSubsystem extends Subsystem {
     private HoodPose hoodPose = HOOD_CLOSED;
     private StopperPose stopperPose = STOP;
     private YuriState yuriState = SEPARATE;
+    private double ENum = -1;
     private boolean shoot = true;
     private final InterpLUT distanceToMotorLUT = new InterpLUT();
     private final InterpLUT motorLUT = new InterpLUT();
     private final InterpLUT hoodLUT = new InterpLUT();
 
     private final InterpLUT kvLUT = new InterpLUT();
-    private final FeedForwardController feedForwardController = new FeedForwardController(
-            () -> kS,
-            () -> kV,
-            () -> kP
-    );
+//    private final FeedForwardController feedForwardController = new FeedForwardController(
+//            () -> kS,
+//            () -> kV,
+//            () -> kP
+//    );
 
+    private final BangPFController bangPFController = new BangPFController(
+            () -> kp,
+            () -> kd,
+            () -> alpha,
+            () -> kv,
+            () -> ks,
+            () -> pidSwitch
+    );
 
     private Supplier<Double> yuriTarget = () -> 0.0;
 
@@ -64,9 +72,9 @@ public class YuriSubsystem extends Subsystem {
     private YuriSubsystem() {
         motorLUT.add(32.3, 1900);
         motorLUT.add(43.12, 2010);
-        motorLUT.add(53.8, 2000);
+        motorLUT.add(55, 2060);
         motorLUT.add(56.2, 2060);
-        motorLUT.add(61.3, 2040);
+        motorLUT.add(61.3, 2080);
         motorLUT.add(75, 2155);
         motorLUT.add(78.9, 2200);
 
@@ -96,7 +104,8 @@ public class YuriSubsystem extends Subsystem {
 
     @Override
     public void initLoop() {
-
+        setStopperPose(STOP);
+        stopperUpdate().schedule();
     }
 
     @Override
@@ -247,12 +256,15 @@ public class YuriSubsystem extends Subsystem {
     }
     private Action feedForward(Supplier<Double> yuriTarget) {
         return simply(() -> {
-            feedForwardController.setCurrentVelocity(() -> getYuriVelocity());
-            double voltage = feedForwardController.update(yuriTarget);
+            bangPFController.setCurrentVelocity(getYuriVelocity());
+            bangPFController.setTarget(yuriTarget);
+
+            double voltage = bangPFController.update();
+
             double batteryVoltage = FataMain.getCurrentOpMode()
                     .hardwareMap.voltageSensor.iterator().next().getVoltage();
-            double power = yuriTarget.get() == 0 ? 0 : voltage / batteryVoltage;
-            yuriMotors.set(power);
+
+            yuriMotors.set((voltage * 12) / batteryVoltage);
         });
     }
 
@@ -327,7 +339,13 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private Action motorUpdate() {
-        Supplier<Double> target = overrideTarget == -1 ? yuriTarget : () -> overrideTarget;
+        Supplier<Double> target;
+
+        if (ENum == -1) {
+            target = overrideTarget == -1 ?
+                    yuriTarget : () -> overrideTarget;
+        }
+        else target = () -> ENum;
         return YuriConstants.power == 0 ?
                 feedForward(target) /*pf(yuriTarget)*/ :
                 simply(() -> yuriMotors.set(YuriConstants.power));
@@ -339,24 +357,24 @@ public class YuriSubsystem extends Subsystem {
 
     private Action telemetryUpdate() {
         return simply(() -> {
-            FataMain.getTelemetry().addData("target", overrideTarget == -1 ? yuriTarget.get() : overrideTarget);
+            FataMain.getTelemetry().addData("target", yuriTarget.get());
             FataMain.getTelemetry().addData("currentVelocity", getYuriVelocity());
-            FataMain.getTelemetry().addData("stopper", stopper.get());
+//            FataMain.getTelemetry().addData("stopper", stopper.get());
 //            FataMain.getTelemetry().addData("hood", hood.get());
-            FataMain.getTelemetry().addData("ballVelocity", calcScoreBallVelocity());
+//            FataMain.getTelemetry().addData("ballVelocity", calcScoreBallVelocity());
 //            FataMain.getTelemetry().addData("yuriVElocity", ballToYuriVelocity(calcScoreBallVelocity()));
-            FataMain.getTelemetry().addData("targetDist", getTargetDist());
-            FataMain.getTelemetry().addData("natural hood angle", calcHoodAngle());
-            FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));
-            FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());
-            FataMain.getTelemetry().addData("error", getYuriTarget().get() - getYuriVelocity());
+//            FataMain.getTelemetry().addData("targetDist", getTargetDist());
+//            FataMain.getTelemetry().addData("natural hood angle", calcHoodAngle());
+//            FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));
+//            FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());
+//            FataMain.getTelemetry().addData("error", getYuriTarget().get() - getYuriVelocity());
             FataMain.getTelemetry().addData("isInVelocity", isInVelocity());
         });
     }
 
     public boolean isInVelocity(){
         if (getYuriTarget().get() == 0) return false;
-        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < 50;
+        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < 20;
     }
 
     public double getPower() {
@@ -365,5 +383,9 @@ public class YuriSubsystem extends Subsystem {
 
     public Action setPower(double power) {
         return simply(() -> this.power = power);
+    }
+
+    public void setENum(double ENum) {
+        this.ENum = ENum;
     }
 }

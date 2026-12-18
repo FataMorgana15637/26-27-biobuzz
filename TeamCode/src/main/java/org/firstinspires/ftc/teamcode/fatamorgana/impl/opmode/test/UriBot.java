@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@TeleOp(name = "uriBot", group = "test")
+//@TeleOp(name = "uriBot", group = "test")
 @Configurable
 public class UriBot extends LinearOpMode {
     private double shooterVel = 0.2;

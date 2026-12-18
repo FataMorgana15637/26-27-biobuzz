@@ -21,10 +21,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.AllianceColour;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.FataOpMode;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.actions.OpModeActions;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.flower.FlowerPose;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.IntakeServoPose;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.intake.actions.IntakeActions;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretConstants;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants;
 
 @TeleOp
 public class TalaOp extends FataOpMode {
@@ -51,6 +54,7 @@ public class TalaOp extends FataOpMode {
                                         () -> separateTransfer(),
                                         () -> empty()
                                 ))
+                        .then(separateIntake())
         ).create();
 
 //        button(() -> gamepad1.left_bumper).whenPressed(() ->
@@ -68,14 +72,14 @@ public class TalaOp extends FataOpMode {
 
 //        );
 
-        button(() -> gamepad1.circle).whenPressed(
+        button(() -> gamepad1.circle && !gamepad1.dpad_left).whenPressed(
                 () -> intake().setIntakeStop(true)
                         .also(IntakeActions.stop())
                         .also(flower().setTarget(FlowerPose.UP))
         ).create();
 
         button(() -> gamepad1.cross).whenPressed(
-                () -> simply(() -> intake().setIntakePose(INIT))
+                () -> simply(() -> intake().setIntakePose(UP))
                         .also(flower().setTarget(FlowerPose.UP))
         ).create();
 
@@ -91,7 +95,9 @@ public class TalaOp extends FataOpMode {
         ).create();
 
         button(() -> gamepad1.right_trigger > 0.3).whenPressed(() ->
-                intake().setIntakeStop(false).then(separateIntake())
+                intake().setIntakeStop(false)
+                        .then(separateIntake())
+                        .then(OpModeActions.vibrate(100))
         ).create();
 
         button(() -> gamepad1.share).whenPressed(() ->
@@ -100,6 +106,27 @@ public class TalaOp extends FataOpMode {
 
         button(() -> gamepad1.dpad_right).whenPressed(() ->
                 stopperUnstuck()
+        ).create();
+
+        button(() -> gamepad1.circle && gamepad1.dpad_left).whenPressed(() ->
+                simply(() -> {
+                    TurretConstants.overrideTarget = 180;
+                    drive().setFieldOriented(false);
+                })
+        );
+
+        button(() -> gamepad1.circle && gamepad1.dpad_left).whenPressed(() ->
+                simply(() -> {
+                    yuri().setENum(2060);
+                    turret().setENum(180);
+                    drive().setFieldOriented(false);
+                })
+        );
+
+        button(() -> gamepad1.cross && gamepad1.dpad_down).whenPressed(() ->
+                simply(() -> {
+                 drive().setPose(new Pose(DriveConstants.robotWidth/2, 141.5 - DriveConstants.robotLength/2, Math.toRadians(90)));
+                })
         ).create();
     }
 
