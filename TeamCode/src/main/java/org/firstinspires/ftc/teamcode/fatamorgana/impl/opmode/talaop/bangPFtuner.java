@@ -14,12 +14,15 @@ import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.Ba
 @TeleOp
 @Configurable
 public class bangPFtuner extends LinearOpMode {
-    public static double kp = 0.003;
-    public static double kd = 0.00003;
-    public static double alpha = 0.2;
-    public static double kv = 0.00042;
-    public static double ks = 0.07;
-    public static double pidSwitch = 80;    public BangPFController pfController = new BangPFController(
+    public static double kp = 0.0001;
+    public static double kd = 0.00000001;
+    public static double alpha = 0.4;
+    public static double kv = 0.00039;
+    public static double ks = 0.064;
+    public static double pidSwitch = 60;
+
+    public static double power = 1.0;
+    public BangPFController pfController = new BangPFController(
             () -> kp,
             () -> kd,
             () -> alpha,
@@ -55,14 +58,15 @@ public class bangPFtuner extends LinearOpMode {
             motor.set((pfController.update() * 12) / voltageSensor.getVoltage());
 
             if (gamepad1.right_bumper){
-                intakeMotors.set(1);
-                transferMotor.set(1);
+                intakeMotors.set(power);
+                transferMotor.set(power);
             }else {
                 intakeMotors.set(0);
                 transferMotor.set(0);
             }
             panelsTelemetry.addData("target", target);
             panelsTelemetry.addData("current", motor.getVelocity());
+            panelsTelemetry.addData("ijsa", motor.getVelocity());
             panelsTelemetry.addData("switch", Math.abs(target - motor.getVelocity()) > pidSwitch);
             panelsTelemetry.addData("rawDerivative", pfController.getRawDerivative());
             panelsTelemetry.addData("velocity diff", pfController.getVelocityDifference());

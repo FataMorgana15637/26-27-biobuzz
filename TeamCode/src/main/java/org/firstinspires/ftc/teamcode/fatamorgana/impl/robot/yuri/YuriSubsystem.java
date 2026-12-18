@@ -70,13 +70,13 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private YuriSubsystem() {
-        motorLUT.add(32.3, 1900);
-        motorLUT.add(43.12, 2010);
-        motorLUT.add(55, 2060);
-        motorLUT.add(56.2, 2060);
-        motorLUT.add(61.3, 2080);
-        motorLUT.add(75, 2155);
-        motorLUT.add(78.9, 2200);
+//        motorLUT.add(32.3, 1900);
+        motorLUT.add(48, 1980);
+        motorLUT.add(54, 2020);
+        motorLUT.add(56.5, 2040);
+        motorLUT.add(61.3, 2060);
+        motorLUT.add(75, 2100);
+//        motorLUT.add(78.9, 2200);
 
         motorLUT.createLUT();
     }
@@ -363,7 +363,7 @@ public class YuriSubsystem extends Subsystem {
 //            FataMain.getTelemetry().addData("hood", hood.get());
 //            FataMain.getTelemetry().addData("ballVelocity", calcScoreBallVelocity());
 //            FataMain.getTelemetry().addData("yuriVElocity", ballToYuriVelocity(calcScoreBallVelocity()));
-//            FataMain.getTelemetry().addData("targetDist", getTargetDist());
+            FataMain.getTelemetry().addData("targetDist", getTargetDist());
 //            FataMain.getTelemetry().addData("natural hood angle", calcHoodAngle());
 //            FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));
 //            FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());

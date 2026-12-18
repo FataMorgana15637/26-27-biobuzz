@@ -15,6 +15,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoExGroup;
 
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.Hive;
 
 import java.util.function.Supplier;
 

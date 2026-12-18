@@ -78,7 +78,7 @@ public class Red extends FataOpMode {
                 .then(IntakeActions.setIntakePose(IntakeServoPose.INTAKE))
                 .then(delay(350))
                 .then(waitUntil(() -> yuri().isInVelocity()))
-                .then(separateTransfer()).after(100)
+                .then(separateTransfer()).after(400)
                 .then(drive().follow(goToThirdIntake()
                 )).after(250)
                 .then(waitUntil(() -> follower.atParametricEnd()))
@@ -86,14 +86,13 @@ public class Red extends FataOpMode {
                         Constants.foresightConfig.brakeAggression.at(1.0),
                         Constants.foresightConfig.maxPathSpeed.at(1.0)
                 )).also(IntakeActions.setIntakePose(IntakeServoPose.Flower)))
-                .then(waitUntil(() -> follower.atParametricEnd()).timeout(4000))
+                .then(waitUntil(() -> follower.atParametricEnd()).timeout(2000))
                 .then(delay(750))
                 .then(IntakeActions.setIntakePose(IntakeServoPose.INTAKE))
                 .then(delay(250))
-                .then(drive().follow(thirdShoot().with(
-                        Constants.foresightConfig.maxVelocityConstraint.at(60.0)
-                )))
+                .then(drive().follow(thirdShoot()))
                 .then(waitUntil(() -> !follower.isBusy()))
+                .then(waitUntil(() -> yuri().isInVelocity()))
                 .then(separateTransfer())
                 .after(500)
                 .then(flower().setTarget(FlowerPose.UP))
@@ -145,8 +144,8 @@ public class Red extends FataOpMode {
     private final Pose goToThirdIntakeSegment1Heading = poseFactory.of(17, 47, 90);
     private final Pose goToThirdIntakeSegment2Start = poseFactory.of(17, 47, 90);
     private final Pose goToThirdIntakeSegment2End = poseFactory.of(17, 47, 180);
-    private final Pose thirdIntake = poseFactory.of(14.7, 47, 180);
-    private final Pose thirdShoot = poseFactory.of(60.7459, 135.0768, -117.3797);
+    private final Pose thirdIntake = poseFactory.of(15.3, 47, 180);
+    private final Pose thirdShoot = poseFactory.of(60.7459, 141.5 - DriveConstants.robotLength / 2 - 4, 270);
     private final Pose thirdShootControl1 = poseFactory.of(25.1, 45.8, 0);
     private final Pose thirdShootControl2 = poseFactory.of(31.6, 78.8, 0);
     private final Pose auraFarming = poseFactory.of(DriveConstants.robotWidth/2 + 6, 118, 90);
@@ -171,7 +170,7 @@ public class Red extends FataOpMode {
                 .heading(Interpolator.piecewise()
                         .until(0.04, Interpolator.constant(secShootSegment1Heading))
                         .until(0.15, Interpolator.linear(secShootSegment2Start, secShootSegment2End))
-                        .until(0.85, Interpolator.tangent)
+                        .until(0.75, Interpolator.tangent)
                         .until(1, Interpolator.linear(secShootSegment4Start, secShootSegment4End)))
                 .with(
 
@@ -193,7 +192,7 @@ public class Red extends FataOpMode {
     }
 
     public Path thirdShoot() {
-        return Paths.curve(thirdIntake, thirdShootControl1, thirdShootControl2, thirdShoot).reverseTangent();
+        return Paths.curve(thirdIntake, thirdShootControl1, thirdShootControl2, thirdShoot).tangent();
     }
 
     public Path auraFarming() {
