@@ -101,7 +101,7 @@ public class TalaOp extends FataOpMode {
         ).create();
 
         button(() -> gamepad1.share).whenPressed(() ->
-                drive().resetHeading(Math.toRadians(90))
+                drive().resetHeading(Math.toRadians(0))
         ).create();
 
         button(() -> gamepad1.dpad_right).whenPressed(() ->

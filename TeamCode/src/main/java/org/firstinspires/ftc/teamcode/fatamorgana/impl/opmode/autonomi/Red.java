@@ -50,50 +50,59 @@ public class Red extends FataOpMode {
         drive().setPose(new Pose(55, DriveConstants.robotWidth / 2, Math.toRadians(180)));
 
         intake().setIntakeStop(true)
-                .then(IntakeActions.stop().also(waitUntil(() -> yuri().isInVelocity()).timeout(6000)
+                .then(IntakeActions.stop().also(waitUntil(() -> yuri().isInVelocity(40)).timeout(6000)
                         .also(flower().setTarget(FlowerPose.UP))))
                 .then(separateTransfer()).after(250)
                 .then(drive().follow(intakeOne())
                         .also(RobotActions.autoIntakeAction())
                         .also(intake().setIntakeStop(false))
+                        .also(yuri().setAutoVelocity(2000))
                 )
                  .then(waitUntil(() -> follower.atParametricEnd()))
                  .then(drive().follow(path2()))
-                 .then(waitUntil(() ->  drive().fastBusy() ))
+                 .then(waitUntil(() ->  drive().fastBusy()))
                  .then(delay(650))
-                .then(IntakeActions.setTransfer(0))
                 .then(drive().follow(secShoot().with(
                         Constants.foresightConfig.maxVelocityConstraint.at(60.0)
-                )))
+                )).also(IntakeActions.setTransfer(0)).also(IntakeActions.setIntake(0.3)))
+                .then(waitUntil(() -> follower.parametricCompletion() <= 0.5))
+                .then(yuri().setAutoVelocity(-1))
                 .then(waitUntil(() -> !follower.isBusy()))
-                .then(separateTransfer())
+                .then(waitUntil(() -> yuri().isInVelocity(40)))
+                .then(separateTransfer()).after(200)
                 .then(drive().follow(secIntake().with(
                         Constants.foresightConfig.maxPathSpeed.at(0.65)
-                        )
-                ).also(flower().setTarget(FlowerPose.INTAKE))
+                                ))
+                        .also(flower().setTarget(FlowerPose.INTAKE))
                         .also(IntakeActions.setIntakePose(IntakeServoPose.Flower))
-                )
+                        .also(yuri().setAutoVelocity(2000))
+                ).after(250)
                 .then(waitUntil(() -> follower.atParametricEnd()))
-                .then(delay(750))
+                .then(delay(750).also(yuri().setAutoVelocity(-1)))
                 .then(IntakeActions.setIntakePose(IntakeServoPose.INTAKE))
-                .then(delay(350))
-                .then(waitUntil(() -> yuri().isInVelocity()))
+                .then(delay(250))
+                .then(waitUntil(() -> yuri().isInVelocity(40)))
                 .then(separateTransfer()).after(400)
-                .then(drive().follow(goToThirdIntake()
-                )).after(250)
-                .then(waitUntil(() -> follower.atParametricEnd()))
+                .then(drive().follow(goToThirdIntake())
+                        .also(yuri().setAutoVelocity(2000))
+                ).after(250)
+                .then(waitUntil(() -> drive().fastBusy()))
                 .then(drive().follow(thirdIntake().with(
                         Constants.foresightConfig.brakeAggression.at(1.0),
                         Constants.foresightConfig.maxPathSpeed.at(1.0)
                 )).also(IntakeActions.setIntakePose(IntakeServoPose.Flower)))
-                .then(waitUntil(() -> follower.atParametricEnd()).timeout(2000))
+                .then(waitUntil(() -> !follower.isBusy()).timeout(1000))
                 .then(delay(750))
                 .then(IntakeActions.setIntakePose(IntakeServoPose.INTAKE))
                 .then(delay(250))
-                .then(drive().follow(thirdShoot()))
+                .then(drive().follow(thirdShoot()).also(IntakeActions.setIntake(0.3).also(IntakeActions.setTransfer(0))))
+                .then(waitUntil(() -> follower.parametricCompletion() <= 0.5))
+                .then(yuri().setAutoVelocity(-1))
+                .then(flower().setTarget(FlowerPose.UP)).after(250)
                 .then(waitUntil(() -> !follower.isBusy()))
-                .then(waitUntil(() -> yuri().isInVelocity()))
+                .then(waitUntil(() -> yuri().isInVelocity(40)))
                 .then(separateTransfer())
+                .then(yuri().setAutoVelocity(-1))
                 .after(500)
                 .then(flower().setTarget(FlowerPose.UP))
 
@@ -128,26 +137,26 @@ public class Red extends FataOpMode {
     private final Pose intakeSegment2Start = poseFactory.of(5, 13.2889, 180);
     private final Pose intakeSegment2End = poseFactory.of(5, 13.2889, 270);
     private final Pose point2 = poseFactory.of(DriveConstants.robotWidth/2 + 3, DriveConstants.robotLength/2, 270);
-    private  final Pose secShoot = poseFactory.of(61, 141.5 - DriveConstants.robotLength / 2 -4, 90);
+    private  final Pose secShoot = poseFactory.of(64, 141.5 - DriveConstants.robotLength / 2 -4, 90);
     private final Pose secShootControl1 = poseFactory.of(15.05, 12.84, 0);
-    private final Pose secShootControl2 = poseFactory.of(31.91, 110.79, 0);
+    private final Pose secShootControl2 = poseFactory.of(34, 110.79, 0);
     private final Pose secShootSegment1Heading = poseFactory.of(60.7527, 135.5924, 180);
     private final Pose secShootSegment2Start = poseFactory.of(60.7527, 135.5924, 180);
     private final Pose secShootSegment2End = poseFactory.of(60.7527, 135.5924, 90);
     private final Pose secShootSegment4Start = poseFactory.of(60.7527, 135.5924, 54.3818);
     private final Pose secShootSegment4End = poseFactory.of(60.7527, 135.5924, 90);
     private final Pose secIntakeStart = poseFactory.of(60.7527, 135.5924, 90);
-    private final Pose secIntake = poseFactory.of(46, 130, 90);
+    private final Pose secIntake = poseFactory.of(47, 129, 90);
     private final Pose secIntakeControl1 = poseFactory.of(47, 103, 0);
     private final Pose goToThirdIntake = poseFactory.of(19, 47, 180);
     private final Pose goToThirdIntakeControl1 = poseFactory.of(35.6, 110, 0);
     private final Pose goToThirdIntakeSegment1Heading = poseFactory.of(17, 47, 90);
     private final Pose goToThirdIntakeSegment2Start = poseFactory.of(17, 47, 90);
     private final Pose goToThirdIntakeSegment2End = poseFactory.of(17, 47, 180);
-    private final Pose thirdIntake = poseFactory.of(15.3, 47, 180);
-    private final Pose thirdShoot = poseFactory.of(60.7459, 141.5 - DriveConstants.robotLength / 2 - 4, 270);
+    private final Pose thirdIntake = poseFactory.of(13, 47, 180);
+    private  final Pose thirdShoot = poseFactory.of(61, 141.5 - DriveConstants.robotLength / 2 - 6, 270);
     private final Pose thirdShootControl1 = poseFactory.of(25.1, 45.8, 0);
-    private final Pose thirdShootControl2 = poseFactory.of(31.6, 78.8, 0);
+    private final Pose thirdShootControl2 = poseFactory.of(30, 78.8, 0);
     private final Pose auraFarming = poseFactory.of(DriveConstants.robotWidth/2 + 6, 118, 90);
     private final Pose auraFarmingControl1 = poseFactory.of(59, 97, 0);
     private final Pose auraFarmingSegment1Start = poseFactory.of(6, 118, 0);
@@ -192,7 +201,7 @@ public class Red extends FataOpMode {
     }
 
     public Path thirdShoot() {
-        return Paths.curve(thirdIntake, thirdShootControl1, thirdShootControl2, thirdShoot).tangent();
+        return Paths.curve(thirdIntake, thirdShootControl1, thirdShootControl2, thirdShoot).linear(thirdIntake, thirdShoot);
     }
 
     public Path auraFarming() {

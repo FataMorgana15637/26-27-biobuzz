@@ -45,11 +45,11 @@ public class IntakeSubsystem extends Subsystem {
     @Override
     public void hardwareInit() {
         intakeMotor = getDcMotorEx("intake");
-        intakeMotorUp = getDcMotorEx("upIntake");
-        intakeMotors = new MotorGroup(intakeMotor, intakeMotorUp);
+//        intakeMotorUp = getDcMotorEx("upIntake");
+        intakeMotors = new MotorGroup(intakeMotor/*, intakeMotorUp*/);
         transferMotor = getDcMotorEx("transfer");
         intakeMotor.setCachingTolerance(0.1);
-        intakeMotorUp.setCachingTolerance(0.1);
+//        intakeMotorUp.setCachingTolerance(0.1);
         transferMotor.setCachingTolerance(0.1);
 
         intakeServo = getServo("intakeServo");

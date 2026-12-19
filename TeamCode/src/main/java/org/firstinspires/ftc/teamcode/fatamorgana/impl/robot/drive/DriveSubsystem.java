@@ -36,6 +36,8 @@ public class DriveSubsystem extends Subsystem {
     private Pose currentPose;
     private GoBildaPinpointDriver pinpoint;
     private IMU imu;
+    private double resetOffset = Math.toRadians(0);
+
     IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
             RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
             RevHubOrientationOnRobot.UsbFacingDirection.UP
@@ -102,7 +104,7 @@ public class DriveSubsystem extends Subsystem {
 
     @Override
     public void initLoop() {
-
+        imu.resetYaw();
     }
 
     @Override
@@ -150,9 +152,7 @@ public class DriveSubsystem extends Subsystem {
     public void TeleOpDrive(double forward, double lateral, double turn) {
         DrivePowers powers;
         if (isFieldOriented) powers = ManualDrive.fieldCentric(forward, lateral, turn, Math.toRadians(getHeading()));
-        else powers = ManualDrive.fieldCentric(forward, lateral, turn,
-                imu.getRobotYawPitchRollAngles()
-                .getYaw(AngleUnit.RADIANS) - Math.PI / 2);
+        else powers = ManualDrive.fieldCentric(forward, lateral, turn, getYaw());
         follower.manual(powers);
     }
 
@@ -181,7 +181,10 @@ public class DriveSubsystem extends Subsystem {
 
     public Action resetHeading(double heading) {
          if(isFieldOriented) return simply(() -> follower.setHeading(heading));
-         else return simply(() -> imu.resetYaw());
+         else return simply(() -> {
+             imu.resetYaw();
+             resetOffset = heading;
+         });
     }
 
     public Pose getLastPose() {
@@ -218,5 +221,9 @@ public class DriveSubsystem extends Subsystem {
     }
     public Velocity getVelocity() {
         return follower.velocity();
+    }
+
+    private double getYaw(){
+        return resetOffset + imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
     }
 }

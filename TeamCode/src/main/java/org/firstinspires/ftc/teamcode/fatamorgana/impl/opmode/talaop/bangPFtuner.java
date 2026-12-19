@@ -14,10 +14,11 @@ import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.Ba
 @TeleOp
 @Configurable
 public class bangPFtuner extends LinearOpMode {
-    public static double kp = 0.0001;
-    public static double kd = 0.00000001;
+
+    public static double kp = 0.001;
+    public static double kd = 0.0000001;
     public static double alpha = 0.4;
-    public static double kv = 0.00039;
+    public static double kv = 0.00045;
     public static double ks = 0.064;
     public static double pidSwitch = 60;
 
@@ -36,15 +37,15 @@ public class bangPFtuner extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         MotorEx motor = new MotorEx(hardwareMap, "yuri");
         MotorEx intakeMotor = new MotorEx(hardwareMap, "intake");
-        MotorEx intakeMotorUp = new MotorEx(hardwareMap, "upIntake");
-        MotorGroup intakeMotors = new MotorGroup(intakeMotor, intakeMotorUp);
+//        MotorEx intakeMotorUp = new MotorEx(hardwareMap, "upIntake");
+        MotorGroup intakeMotors = new MotorGroup(intakeMotor /*intakeMotorUp*/);
         MotorEx transferMotor = new MotorEx(hardwareMap, "transfer");
         intakeMotor.setCachingTolerance(0.1);
-        intakeMotorUp.setCachingTolerance(0.1);
+//        intakeMotorUp.setCachingTolerance(0.1);
         transferMotor.setCachingTolerance(0.1);
 
         intakeMotor.setInverted(true);
-        intakeMotorUp.setInverted(true);
+//        intakeMotorUp.setInverted(true);
         transferMotor.setInverted(true);
 
         VoltageSensor voltageSensor = hardwareMap.voltageSensor.iterator().next();

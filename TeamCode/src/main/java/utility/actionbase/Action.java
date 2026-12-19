@@ -57,6 +57,7 @@ public interface Action {
           return delay(time).then(this);
      }
 
+
      static Action empty() {
           return simply(() -> {});
      }

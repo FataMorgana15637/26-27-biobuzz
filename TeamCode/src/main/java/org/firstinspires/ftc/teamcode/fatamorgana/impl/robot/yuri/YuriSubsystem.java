@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
+import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.OpModeType;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.BangPFController;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.HoodPose;
@@ -64,11 +65,10 @@ public class YuriSubsystem extends Subsystem {
     private Supplier<Double> yuriTarget = () -> 0.0;
 
     private final static YuriSubsystem yuri = new YuriSubsystem();
-
+    private double autoVelocity = -1;
     public static YuriSubsystem yuri() {
         return yuri;
     }
-
     private YuriSubsystem() {
 //        motorLUT.add(32.3, 1900);
         motorLUT.add(48, 1980);
@@ -309,8 +309,14 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private Action scoreCalc() {
-        return setYuriTarget(
+        if (autoVelocity == -1)
+            return setYuriTarget(
                 () -> motorLUT.get(getTargetDist())
+        );
+        else return setYuriTarget(
+                FataMain.getCurrentOpMode().getType() == OpModeType.TELEOP ?
+                        () -> motorLUT.get(getTargetDist()) :
+                        () -> autoVelocity
         );
     }
 
@@ -368,13 +374,17 @@ public class YuriSubsystem extends Subsystem {
 //            FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));
 //            FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());
 //            FataMain.getTelemetry().addData("error", getYuriTarget().get() - getYuriVelocity());
-            FataMain.getTelemetry().addData("isInVelocity", isInVelocity());
+            FataMain.getTelemetry().addData("isInVelocity", isInVelocity(20));
         });
     }
 
-    public boolean isInVelocity(){
+    public boolean isInVelocity(double accurecy){
         if (getYuriTarget().get() == 0) return false;
-        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < 20;
+        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < accurecy;
+    }
+
+    public Action setAutoVelocity(double autoVelocity) {
+        return simply(() -> this.autoVelocity = autoVelocity);
     }
 
     public double getPower() {
