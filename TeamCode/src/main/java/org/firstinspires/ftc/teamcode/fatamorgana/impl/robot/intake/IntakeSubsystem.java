@@ -60,7 +60,7 @@ public class IntakeSubsystem extends Subsystem {
 //        outtakeBeamTop = getDigitalChannel("outtakeBeamBack", false);
 
         intakeMotor.setInverted(true);
-        intakeMotorUp.setInverted(true);
+//        intakeMotorUp.setInverted(true);
         transferMotor.setInverted(true);
     }
 

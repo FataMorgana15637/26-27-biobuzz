@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.fatamorgana;
 
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveSubsystem.drive;
+import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSubsystem.yuri;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -83,6 +84,7 @@ public class FataMain {
         robot.loop();
 
         drawing.drawRobot(drive().x(), drive().y(), Math.toRadians(drive().getHeading()));
+        drawing.drawTarget(drive().getTarget().x(), drive().getTarget().y());
         drawing.update();
 //        PanelsTelemetry.INSTANCE.getTelemetry().update(currentOpMode.telemetry);
     }

@@ -123,7 +123,7 @@ public class TurretSubsystem extends Subsystem {
     private Action aimToGoal() {
         return simply(() -> setTarget(
                 () -> turret().getDegreesTo(
-                        drive().getHive().getTarget(drive().x())
+                        drive().getTarget()
 //                        yuri().getCompPose()
                 )
         ));

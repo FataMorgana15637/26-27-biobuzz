@@ -11,12 +11,14 @@ public class YuriConstants {
 //    public static double kD = 0.00001;
 //    public static double kI = 0;
 //    public static double tuningVoltage = 12.808;
-    public static double kp = 0.001;
-    public static double kd = 0.0000001;
+
+    public static double kp = 0.0014;
+    public static double kd = 0.000004;
     public static double alpha = 0.4;
-    public static double kv = 0.00045;
+    public static double kv = 0.000395;
     public static double ks = 0.064;
     public static double pidSwitch = 60;
+
 
     public static double overrideTarget = -1;
     public static double maxBangConstants = 1;

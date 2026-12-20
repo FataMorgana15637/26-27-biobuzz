@@ -120,7 +120,7 @@ public class DriveSubsystem extends Subsystem {
         robotZone.setPosition(x(), y());
         robotZone.setRotation(getHeading());
         FataMain.getTelemetry().addData("pose", currentPose);
-        FataMain.getTelemetry().addData("hive Pose", yuri().getHiveTarget());
+        FataMain.getTelemetry().addData("hive Pose", getTarget());
         FataMain.getTelemetry().addData("hive", getHive().name());
         FataMain.getTelemetry().addData("heading", getHeading());
         FataMain.getTelemetry().addData("zone", aim());
@@ -225,5 +225,9 @@ public class DriveSubsystem extends Subsystem {
 
     private double getYaw(){
         return resetOffset + imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+    }
+
+    public Pose getTarget(){
+        return drive.getHive().getTarget(x());
     }
 }

@@ -167,7 +167,7 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private double getTargetDist() {
-        Pose hivePose = getHiveTarget();
+        Pose hivePose = drive().getPose();
         Pose passPose = getPassPose();
         Pose shooterPose = getShooterPose();
         boolean pass = turret().getTurretMode() == PASS;

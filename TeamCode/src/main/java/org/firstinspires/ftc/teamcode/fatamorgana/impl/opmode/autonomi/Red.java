@@ -82,7 +82,7 @@ public class Red extends FataOpMode {
                         .also(IntakeActions.setIntakePose(IntakeServoPose.Flower))
                         .also(yuri().setAutoVelocity(2000))
                 ).after(250)
-                .then(waitUntil(() -> follower.atParametricEnd()))
+                .then(waitUntil(() -> follower.atParametricEnd()).timeout(1000))
                 .then(delay(750).also(yuri().setAutoVelocity(-1)))
                 .then(IntakeActions.setIntakePose(IntakeServoPose.INTAKE))
                 .then(delay(250))
@@ -156,7 +156,7 @@ public class Red extends FataOpMode {
     private final Pose secShootSegment4Start = poseFactory.of(60.7527, 135.5924, 54.3818);
     private final Pose secShootSegment4End = poseFactory.of(60.7527, 135.5924, 90);
     private final Pose secIntakeStart = poseFactory.of(60.7527, 135.5924, 90);
-    private final Pose secIntake = poseFactory.of(48, 130, 90);
+    private final Pose secIntake = poseFactory.of(47, 130, 90);
     private final Pose secIntakeControl1 = poseFactory.of(47, 103, 0);
     private final Pose goToThirdIntake = poseFactory.of(19, 47, 180);
     private final Pose goToThirdIntakeControl1 = poseFactory.of(35.6, 110, 0);

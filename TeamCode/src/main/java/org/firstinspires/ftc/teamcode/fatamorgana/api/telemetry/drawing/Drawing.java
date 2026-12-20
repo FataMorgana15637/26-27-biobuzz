@@ -74,6 +74,10 @@ public class Drawing {
         );
     }
 
+    public void drawTarget(double x, double y){
+        panelsField.line(x, y);
+    }
+
     public void update() {
         panelsField.update();
     }
