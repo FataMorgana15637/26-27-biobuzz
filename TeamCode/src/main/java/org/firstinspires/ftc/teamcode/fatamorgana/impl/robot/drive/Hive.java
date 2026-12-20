@@ -10,7 +10,7 @@ public enum Hive {
 //    front is towards the garden of each alliance
     FRONT_RED(10.3937/2,
         144-(10.3937/2),
-        144 - 94.75+3,
+        57.7,
         144 - 74.75-3,
         63.846-3,
         RED,
@@ -19,16 +19,16 @@ public enum Hive {
     FRONT_BLUE(144-(10.3937/2),
             10.3937/2,
             94.75-3,
-            74.75+3,
+            874.75+3,
             144-63.846-3,
             BLUE,
             42,
             false),
     BACK_RED(144-(10.3937/2),
             10.3937/2,
-            144 - 74.75-3,
+            57.7,
             144 - 94.75+3,
-            144-63.846-3,
+            141.5-60.846,
             RED,
             30,
             false),
@@ -66,11 +66,11 @@ public enum Hive {
     }
 
     public Pose getTarget(double x){
-        double targetX =  /*targetRight + (x - maxLeft)
-                / (maxRight - maxLeft)
-                * (targetLeft - targetRight)*/
-                (targetRight + targetLeft)/2;
-        return new Pose(targetX, y, 0);
+//        double targetX =  /*targetRight + (x - maxLeft)
+//                / (maxRight - maxLeft)
+//                * (targetLeft - targetRight)*/
+//                (targetRight + targetLeft)/2;
+        return new Pose(targetLeft, y, 0);
     }
 
 
