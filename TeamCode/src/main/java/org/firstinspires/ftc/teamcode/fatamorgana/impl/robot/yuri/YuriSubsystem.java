@@ -40,6 +40,7 @@ public class YuriSubsystem extends Subsystem {
     private HoodPose hoodPose = HOOD_CLOSED;
     private StopperPose stopperPose = STOP;
     private YuriState yuriState = SEPARATE;
+    private double offset = 0.0;
     private double ENum = -1;
     private boolean shoot = true;
     private final InterpLUT distanceToMotorLUT = new InterpLUT();
@@ -71,10 +72,12 @@ public class YuriSubsystem extends Subsystem {
     }
     private YuriSubsystem() {
 //        motorLUT.add(32.3, 1900);
-        motorLUT.add(48, 1980);
+        motorLUT.add(46, 1980);
         motorLUT.add(54, 2020);
-        motorLUT.add(56.5, 2040);
-        motorLUT.add(61.3, 2060);
+        motorLUT.add(55.5, 2050);
+        motorLUT.add(60.25, 2090);
+        motorLUT.add(62.71, 2075);
+        motorLUT.add(64.7, 2080);
         motorLUT.add(75, 2100);
 //        motorLUT.add(78.9, 2200);
 
@@ -167,14 +170,14 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private double getTargetDist() {
-        Pose hivePose = drive().getPose();
-        Pose passPose = getPassPose();
+        Pose hivePose = drive().getTarget();
+//        Pose passPose = getPassPose();
         Pose shooterPose = getShooterPose();
-        boolean pass = turret().getTurretMode() == PASS;
-        Pose targetPose = pass ? passPose : hivePose;
+//        boolean pass = turret().getTurretMode() == PASS;
+//        Pose targetPose = pass ? passPose : hivePose;
 
-        return Math.sqrt(Math.pow(targetPose.x() - shooterPose.x(), 2) +
-                Math.pow(targetPose.y() - shooterPose.y(), 2));
+        return Math.sqrt(Math.pow(hivePose.x() - shooterPose.x(), 2) +
+                Math.pow(hivePose.y() - shooterPose.y(), 2));
     }
 
 
@@ -350,7 +353,7 @@ public class YuriSubsystem extends Subsystem {
 
         if (ENum == -1) {
             target = overrideTarget == -1 ?
-                    yuriTarget : () -> overrideTarget;
+                    yuriTarget : () -> overrideTarget + offset;
         }
         else target = () -> ENum;
         return YuriConstants.power == 0 ?
@@ -373,7 +376,7 @@ public class YuriSubsystem extends Subsystem {
             FataMain.getTelemetry().addData("targetDist", getTargetDist());
 //            FataMain.getTelemetry().addData("natural hood angle", calcHoodAngle());
 //            FataMain.getTelemetry().addData("angle hood", Math.toDegrees(calcHoodAngle()));
-//            FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());
+            FataMain.getTelemetry().addData("turret mode", turret().getTurretMode());
 //            FataMain.getTelemetry().addData("error", getYuriTarget().get() - getYuriVelocity());
             FataMain.getTelemetry().addData("isInVelocity", isInVelocity(20));
         });
@@ -398,5 +401,13 @@ public class YuriSubsystem extends Subsystem {
 
     public void setENum(double ENum) {
         this.ENum = ENum;
+    }
+
+    public Action offsetUp() {
+        return simply(() -> offset += 20);
+    }
+
+    public Action offsetDown() {
+        return simply(() -> offset -= 20);
     }
 }

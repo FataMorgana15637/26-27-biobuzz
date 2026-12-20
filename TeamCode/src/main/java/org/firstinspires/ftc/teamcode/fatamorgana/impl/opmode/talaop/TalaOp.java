@@ -12,6 +12,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.enums.Y
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSubsystem.yuri;
 
 import static utility.actionbase.Action.empty;
+import static utility.actionbase.actions.Actions.delay;
 import static utility.actionbase.actions.Actions.observe;
 import static utility.actionbase.actions.Actions.simply;
 
@@ -78,7 +79,7 @@ public class TalaOp extends FataOpMode {
                         .also(flower().setTarget(FlowerPose.UP))
         ).create();
 
-        button(() -> gamepad1.cross).whenPressed(
+        button(() -> gamepad1.cross && !gamepad1.dpad_down).whenPressed(
                 () -> simply(() -> intake().setIntakePose(UP))
                         .also(flower().setTarget(FlowerPose.UP))
         ).create();
@@ -104,7 +105,7 @@ public class TalaOp extends FataOpMode {
                 drive().resetHeading(Math.toRadians(0))
         ).create();
 
-        button(() -> gamepad1.dpad_right).whenPressed(() ->
+        button(() -> gamepad1.triangle).whenPressed(() ->
                 stopperUnstuck()
         ).create();
 
@@ -128,6 +129,14 @@ public class TalaOp extends FataOpMode {
                  drive().setPose(new Pose(DriveConstants.robotWidth/2, 141.5 - DriveConstants.robotLength/2, Math.toRadians(180)));
                 })
         ).create();
+
+        button(() -> gamepad1.dpad_up).whenPressed(() ->
+                yuri().offsetUp()
+        ).create();
+
+        button(() -> gamepad1.dpad_down && ! gamepad1.cross).whenPressed(() ->
+                yuri().offsetDown()
+        ).create();
     }
 
     @Override
@@ -139,6 +148,11 @@ public class TalaOp extends FataOpMode {
                 gamepad1.left_stick_x * mult,
                 gamepad1.right_stick_x * mult
         );
+        if (drive().stationery() && yuri().isInVelocity(20)){
+            OpModeActions.vibrate(50);
+        }
+
+
     }
 
     @Override

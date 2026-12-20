@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive;
 
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSubsystem.yuri;
-
 import static utility.actionbase.actions.Actions.simply;
 
 import com.pedropathing.follower.Follower;
@@ -230,4 +228,8 @@ public class DriveSubsystem extends Subsystem {
     public Pose getTarget(){
         return drive.getHive().getTarget(x());
     }
+
+    public boolean stationery(){
+        return getVelocity().vy < 2 && getVelocity().vx < 2 && getVelocity().omega < 2;
+    };
 }
