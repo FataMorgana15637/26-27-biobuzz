@@ -125,6 +125,7 @@ public class TalaOp extends FataOpMode {
 
         button(() -> gamepad1.cross && gamepad1.dpad_down).whenPressed(() ->
                 simply(() -> {
+
                  drive().setPose(new Pose(DriveConstants.robotWidth/2, 141.5 - DriveConstants.robotLength/2, Math.toRadians(90)));
                 })
         ).create();

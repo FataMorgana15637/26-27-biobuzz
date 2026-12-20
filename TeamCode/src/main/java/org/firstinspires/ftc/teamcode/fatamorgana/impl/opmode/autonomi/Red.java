@@ -173,6 +173,9 @@ public class Red extends FataOpMode {
                 Constants.foresightConfig.maxPathSpeed.at(0.5)
         );
     }
+    public Path reverse(){
+        return Paths.line(point2, intake).constant(point2);
+    }
 
     public Path secShoot() {
         return Paths.curve(point2, secShootControl1, secShootControl2, secShoot)

@@ -6,6 +6,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
 
@@ -15,14 +16,15 @@ import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.controllers.Ba
 @Configurable
 public class bangPFtuner extends LinearOpMode {
 
-    public static double kp = 0.001;
-    public static double kd = 0.0000001;
+    public static double kp = 0.0014;
+    public static double kd = 0.000004;
     public static double alpha = 0.4;
-    public static double kv = 0.00045;
+    public static double kv = 0.000395;
     public static double ks = 0.064;
     public static double pidSwitch = 60;
 
     public static double power = 1.0;
+    public static double override = -1;
     public BangPFController pfController = new BangPFController(
             () -> kp,
             () -> kd,
@@ -36,6 +38,11 @@ public class bangPFtuner extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         MotorEx motor = new MotorEx(hardwareMap, "yuri");
+        MotorEx motorTwo = new MotorEx(hardwareMap, "yuriTwo");
+        motorTwo.setInverted(true);
+        motorTwo.setRunMode(Motor.RunMode.RawPower);
+        motor.setRunMode(Motor.RunMode.RawPower);
+        MotorGroup motors = new MotorGroup(motor, motorTwo);
         MotorEx intakeMotor = new MotorEx(hardwareMap, "intake");
 //        MotorEx intakeMotorUp = new MotorEx(hardwareMap, "upIntake");
         MotorGroup intakeMotors = new MotorGroup(intakeMotor /*intakeMotorUp*/);
@@ -56,7 +63,7 @@ public class bangPFtuner extends LinearOpMode {
             pfController.setCurrentVelocity(motor.getVelocity());
             pfController.setTarget(() -> target);
 
-            motor.set((pfController.update() * 12) / voltageSensor.getVoltage());
+            motors.set((pfController.update() * 12) / voltageSensor.getVoltage());
 
             if (gamepad1.right_bumper){
                 intakeMotors.set(power);

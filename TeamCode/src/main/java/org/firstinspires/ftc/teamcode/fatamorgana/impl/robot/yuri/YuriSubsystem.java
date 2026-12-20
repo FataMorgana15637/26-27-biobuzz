@@ -84,13 +84,14 @@ public class YuriSubsystem extends Subsystem {
     @Override
     public void hardwareInit() {
         yuriMotorOne = getDcMotorEx("yuri");
+        yuriMotorTwo = getDcMotorEx("yuriTwo");
         yuriMotorOne.setCachingTolerance(0.005);
-//        yuriMotorTwo = getDcMotorEx("yuriTwo");
-        yuriMotors = getMotorGroup(yuriMotorOne/*, yuriMotorTwo*/);
+        yuriMotorTwo.setCachingTolerance(0.005);
+        yuriMotors = getMotorGroup(yuriMotorOne, yuriMotorTwo);
 //        hood = getServo("hood");
         stopper = getServo("stopper");
         yuriMotorOne.setInverted(false);
-//        yuriMotorTwo.setInverted(true);
+        yuriMotorTwo.setInverted(true);
         yuriMotorOne.setRunMode(Motor.RunMode.RawPower);
         yuriMotorOne.stopAndResetEncoder();
         stopper.setInverted(true);
