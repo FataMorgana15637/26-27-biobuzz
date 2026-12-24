@@ -11,6 +11,7 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.skeletonarmy.marrow.zones.Point;
 import com.skeletonarmy.marrow.zones.PolygonZone;
 
@@ -31,6 +32,12 @@ public class DriveSubsystem extends Subsystem {
 
     public static Follower follower;
     private Pose lastPose;
+    double denominator;
+    private MotorEx bl;
+    private MotorEx br;
+    private MotorEx fl;
+    private MotorEx fr;
+
     private Pose currentPose;
     private GoBildaPinpointDriver pinpoint;
     private IMU imu;
@@ -96,6 +103,10 @@ public class DriveSubsystem extends Subsystem {
         pinpoint = getPinpoint();
         imu = FataMain.getCurrentOpMode().hardwareMap.get(IMU.class, "imu");
         imu.initialize(parameters);
+        bl = getDcMotorEx("bl");
+        br = getDcMotorEx("br");
+        fl = getDcMotorEx("fl");
+        fr = getDcMotorEx("fr");
 
         if (FataMain.getCurrentOpMode().getType() == OpModeType.AUTONOMOUS) pinpoint.resetPosAndIMU();
     }
@@ -112,7 +123,8 @@ public class DriveSubsystem extends Subsystem {
 
     @Override
     public void loop() {
-        follower.update();
+        if (FataMain.getCurrentOpMode().getType() == OpModeType.AUTONOMOUS
+                || isFieldOriented) follower.update();
         currentPose = follower.pose();
         lastPose = currentPose;
         robotZone.setPosition(x(), y());
@@ -153,9 +165,22 @@ public class DriveSubsystem extends Subsystem {
 
     public void TeleOpDrive(double forward, double lateral, double turn) {
         DrivePowers powers;
-        if (isFieldOriented) powers = ManualDrive.fieldCentric(forward, lateral, turn, Math.toRadians(getHeading()));
-        else powers = ManualDrive.fieldCentric(forward, lateral, turn, getYaw());
-        follower.manual(powers);
+        if (isFieldOriented) {
+            powers = ManualDrive.fieldCentric(forward, lateral, turn, Math.toRadians(getHeading()));
+            follower.manual(powers);
+        }
+        else {
+            denominator = Math.max(Math.abs(forward) + Math.abs(lateral) + Math.abs(turn), 1);
+            double frontLeftPower = (forward + lateral + turn) / denominator;
+            double backLeftPower = (forward - lateral + turn) / denominator;
+            double frontRightPower = (forward - lateral - turn) / denominator;
+            double backRightPower = (forward + lateral - turn) / denominator;
+
+            fl.set(frontLeftPower);
+            bl.set(backLeftPower);
+            fr.set(frontRightPower);
+            br.set(backRightPower);
+        }
     }
 
     public Hive getHive() {

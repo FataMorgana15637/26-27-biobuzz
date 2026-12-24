@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
+import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.OpModeType;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
 
 import utility.actionbase.Action;
@@ -71,7 +72,7 @@ public class IntakeSubsystem extends Subsystem {
 
     @Override
     public void initLoop() {
-        servoUpdate().schedule();
+        if (FataMain.getCurrentOpMode().getType() == OpModeType.AUTONOMOUS) servoUpdate().schedule();
     }
 
     @Override

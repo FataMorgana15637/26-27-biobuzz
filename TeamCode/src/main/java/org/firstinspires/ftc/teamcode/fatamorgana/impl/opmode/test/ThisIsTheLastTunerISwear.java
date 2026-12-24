@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
-@Configurable
+//@Configurable
 //@TeleOp
 public class ThisIsTheLastTunerISwear extends LinearOpMode {
     public static double manualPower = 0.0;

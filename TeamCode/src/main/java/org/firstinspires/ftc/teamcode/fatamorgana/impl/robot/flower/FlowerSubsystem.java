@@ -6,6 +6,7 @@ import static utility.actionbase.actions.Actions.simply;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
+import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.OpModeType;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
 
 import utility.actionbase.Action;
@@ -30,8 +31,8 @@ public class FlowerSubsystem extends Subsystem {
     }
 
     @Override
-    public void initLoop(){
-        flowerUpdate().schedule();
+    public void initLoop() {
+        if (FataMain.getCurrentOpMode().getType() == OpModeType.AUTONOMOUS) flowerUpdate().schedule();
     }
 
 

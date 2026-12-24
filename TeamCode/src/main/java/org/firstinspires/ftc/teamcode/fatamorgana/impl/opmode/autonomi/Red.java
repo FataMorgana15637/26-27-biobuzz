@@ -48,17 +48,20 @@ public class Red extends FataOpMode {
     @Override
     protected void onPlay() {
         drive().setPose(new Pose(55, DriveConstants.robotWidth / 2, Math.toRadians(180)));
+        intake().setIntakePose(IntakeServoPose.INTAKE);
 
         intake().setIntakeStop(true)
                 .then(IntakeActions.setTransfer(0))
                 .then(IntakeActions.stop().also(waitUntil(() -> yuri().isInVelocity(20)).timeout(6000)
                         .also(flower().setTarget(FlowerPose.UP))))
+                .then(delay(1000))
                 .then(separateTransfer()).after(700)
-                /*.then(drive().follow(intakeOne())
+                .then(drive().follow(intakeOne())
                         .also(RobotActions.autoIntakeAction())
                         .also(intake().setIntakeStop(false))
                         .also(yuri().setAutoVelocity(2000))
                 )
+
                  .then(waitUntil(() -> follower.atParametricEnd()))
                  .then(drive().follow(path2()))
                  .then(waitUntil(() ->  drive().fastBusy()))
@@ -70,7 +73,7 @@ public class Red extends FataOpMode {
                 .then(delay(200))
                 .then(drive().follow(secShoot().with(
                         Constants.foresightConfig.maxVelocityConstraint.at(60.0)
-                )).also(IntakeActions.setTransfer(0)).also(IntakeActions.setIntake(0.3)))
+                )).also(IntakeActions.setTransfer(0)).also(IntakeActions.setIntake(0)))
                 .then(waitUntil(() -> follower.parametricCompletion() <= 0.5))
                 .then(yuri().setAutoVelocity(-1))
                 .then(waitUntil(() -> !follower.isBusy()))
@@ -80,8 +83,8 @@ public class Red extends FataOpMode {
                         Constants.foresightConfig.maxPathSpeed.at(0.65)
                                 ))
                         .also(IntakeActions.setIntakePose(IntakeServoPose.Flower))
-                ).after(250)
-                .then(waitUntil(() -> follower.parametricCompletion() >= 0.5))
+                ).after(350)
+//                .then(waitUntil(() -> follower.parametricCompletion() >= 0.3))
                 .then(flower().setTarget(FlowerPose.INTAKE))
                 .then(waitUntil(() -> follower.atParametricEnd()).timeout(1000))
                 .then(delay(750))
@@ -118,7 +121,7 @@ public class Red extends FataOpMode {
                 .then(flower().setTarget(FlowerPose.UP))
 
                 .then(drive().follow(auraFarming()))
-                .then(waitUntil(() -> follower.atParametricEnd()))*/
+                .then(waitUntil(() -> follower.atParametricEnd()))
                 .schedule();
 
 

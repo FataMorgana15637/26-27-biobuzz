@@ -10,7 +10,7 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import java.util.ArrayList;
 import java.util.List;
 
-@Configurable
+//@Configurable
 public class ThisIsTheLastTunerISwearTwo extends LinearOpMode {
 
     private MotorEx motor;

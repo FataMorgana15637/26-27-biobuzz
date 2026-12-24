@@ -109,7 +109,7 @@ public class YuriSubsystem extends Subsystem {
     @Override
     public void initLoop() {
         setStopperPose(STOP);
-        stopperUpdate().schedule();
+        if (FataMain.getCurrentOpMode().getType() == OpModeType.AUTONOMOUS) stopperUpdate().schedule();
     }
 
     @Override

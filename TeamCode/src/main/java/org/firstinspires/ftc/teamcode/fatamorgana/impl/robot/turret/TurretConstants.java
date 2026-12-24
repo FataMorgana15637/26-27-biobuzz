@@ -7,6 +7,8 @@ import com.pedropathing.math.Pose;
 public class TurretConstants {
     public static Pose testPose = new Pose(72,0,0);
     public static double debug = -1.0;
+    public static double frontOffset = 0.0;
+    public static double backOffset = 0.0;
 
     public static double maxDeg = -348;
     public static double minDeg = -30;
