@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.AllianceColour;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.opmode.FataOpMode;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveConstants;
 
-@Autonomous
+//@Autonomous
 public class d extends FataOpMode {
 
     private Path path;

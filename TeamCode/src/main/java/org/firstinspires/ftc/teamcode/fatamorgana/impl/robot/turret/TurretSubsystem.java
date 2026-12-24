@@ -4,7 +4,6 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveS
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretConstants.*;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.PASS;
 import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.turret.TurretMode.SCORE;
-import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSubsystem.yuri;
 
 import static utility.actionbase.actions.Actions.simply;
 
@@ -77,11 +76,12 @@ public class TurretSubsystem extends Subsystem {
     }
     private Action servoUpdate() {
         return simply(() -> {
+            double offset = drive().getHive() == Hive.FRONT_RED ? frontOffset : backOffset;
             Supplier<Double> _target;
             if (ENum == -1) {
                 _target =
                         () -> overrideTarget == -1 ?
-                                angleToServo(target.get()) :
+                                angleToServo(target.get() + offset) :
                                 angleToServo(overrideTarget);
             }
             else _target = () -> ENum;

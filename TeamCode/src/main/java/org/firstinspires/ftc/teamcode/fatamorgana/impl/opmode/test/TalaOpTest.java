@@ -10,8 +10,8 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.DriveS
 import static utility.actionbase.actions.Actions.perpetually;
 import static utility.actionbase.actions.Actions.simply;
 
-@TeleOp
-@Configurable
+//@TeleOp
+//@Configurable
 public class TalaOpTest extends FataOpMode {
     public static double thing = 0;
     private DcMotor yuriMotor;
