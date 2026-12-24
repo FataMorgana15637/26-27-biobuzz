@@ -132,7 +132,11 @@ public class DriveSubsystem extends Subsystem {
     }
 
     public double getHeading() {
-        return Math.toDegrees(follower.pose().heading());
+        return Math.toDegrees(currentPose.heading());
+    }
+
+    public double getHeadingRad() {
+        return currentPose.heading();
     }
 
     public Pose getPose() {

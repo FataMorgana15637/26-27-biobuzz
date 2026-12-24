@@ -104,7 +104,7 @@ public class TurretSubsystem extends Subsystem {
                 Math.atan2(
                         target.y() - drive().y(),
                         target.x() - drive().x()
-                ) - Math.toRadians(drive().getHeading())
+                ) - drive().getHeadingRad()
         );
 
         angle = ((angle % 360) + 360) % 360;

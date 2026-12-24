@@ -161,7 +161,7 @@ public class YuriSubsystem extends Subsystem {
     }
 
     private Pose getShooterPose() {
-        double theta = Math.toRadians(drive().getHeading());
+        double theta = drive().getHeadingRad();
 
         double x = drive().x() - shooterOffset * Math.cos(theta);
         double y = drive().y() - shooterOffset * Math.sin(theta);
@@ -169,58 +169,53 @@ public class YuriSubsystem extends Subsystem {
         return new Pose(x, y, turret().getTurretAngle());
     }
 
-    private double getTargetDist() {
-        Pose hivePose = drive().getTarget();
-//        Pose passPose = getPassPose();
-        Pose shooterPose = getShooterPose();
-//        boolean pass = turret().getTurretMode() == PASS;
-//        Pose targetPose = pass ? passPose : hivePose;
+    private double[] getShooterVel(double heading, Velocity vel) {
+        double rx = shooterOffsetX * Math.cos(heading)
+                - getShooterOffsetY * Math.sin(heading);
+        double ry = shooterOffsetX * Math.sin(heading)
+                - getShooterOffsetY * Math.cos(heading);
 
-        return Math.sqrt(Math.pow(hivePose.x() - shooterPose.x(), 2) +
-                Math.pow(hivePose.y() - shooterPose.y(), 2));
     }
 
+    private double getTargetDist() {
+        Pose hivePose = drive().getTarget();
+        Pose shooterPose = getShooterPose();
+
+        return hivePose.distance(shooterPose);
+    }
 
     private double getTargetDist(Pose pose) {
         Pose shooterPose = getShooterPose();
 
-        return Math.sqrt(Math.pow(pose.x() - shooterPose.x(), 2) +
-                Math.pow(pose.y() - shooterPose.y(), 2));
+        return pose.distance(shooterPose);
     }
 
-    private double claulateAirtime(Pose pose) {
-        double distance = getTargetDist(pose);
+    private double claulateAirtime(double distance) {
         double angle = /*hoodToAngle(hoodLUT.get(distance))*/ Math.toRadians(75);
-        double heightDifference = hiveHeight - shooterHeight;
+        double heightDiff = hiveHeight - shooterHeight;
 
-        double velocity = Math.sqrt(
-                (g * distance * distance) /
-                        (2 * Math.pow(Math.cos(angle), 2) *
-                                (distance * Math.tan(angle) - heightDifference))
-        );
+        double term = distance * Math.tan(angle) - heightDiff;
+        if (term <= 0) return 0;
 
-        return  (
-                velocity * Math.sin(angle)
-                        + Math.sqrt(Math.pow(velocity * Math.sin(angle), 2)
-                        - 2 * heightDifference * g)
-        )/g;
+        return Math.sqrt(2 * term / 2);
 
     }
 
     private Pose velocityCompTarget(Pose target){
-        double airtime = claulateAirtime(target);
-        Pose shooterPose = getShooterPose();
-        Velocity velocity = drive().getVelocity();
+        Pose guess = target;
+        double airtime = 0;
 
-        double dx = target.x() - shooterPose.x();
-        double dy = target.y() - shooterPose.y();
-        double heading = Math.toRadians(drive().getHeading());
+        for (int i = 0; i <= 3; i ++){
+            airtime = claulateAirtime(getTargetDist(target));
+            guess =
+        }
 
         double turretVx = velocity.vx
-                /*+ velocity.omega * shooterOffset * Math.sin(heading)*/;
+                + velocity.omega * shooterOffset * Math.sin(heading);
 
         double turretVy = velocity.vy
-                /*- velocity.omega * shooterOffset * Math.cos(heading)*/;
+                - velocity.omega * shooterOffset * Math.cos(heading);
+
 
         double compensatedX = target.x() - turretVx * airtime;
         double compensatedY = target.y() - turretVy * airtime;
@@ -238,10 +233,7 @@ public class YuriSubsystem extends Subsystem {
     }
 
     public Pose getCompPose(){
-        Pose lastResult = velocityCompTarget(getHiveTarget());
-        for (int i = 0; i<3; i++){
-            lastResult = velocityCompTarget(lastResult);
-        }
+
 
 
         return lastResult;
