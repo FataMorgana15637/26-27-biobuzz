@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri;
 
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Velocity;
-import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
@@ -43,7 +42,6 @@ public class YuriSubsystem extends Subsystem {
     private double offset = 0.0;
     private double ENum = -1;
     private boolean shoot = true;
-    private final InterpLUT distanceToMotorLUT = new InterpLUT();
     private final InterpLUT motorLUT = new InterpLUT();
     private final InterpLUT hoodLUT = new InterpLUT();
 
@@ -67,9 +65,11 @@ public class YuriSubsystem extends Subsystem {
 
     private final static YuriSubsystem yuri = new YuriSubsystem();
     private double autoVelocity = -1;
+
     public static YuriSubsystem yuri() {
         return yuri;
     }
+
     private YuriSubsystem() {
 //        motorLUT.add(32.3, 1900);
         motorLUT.add(46, 1980);
@@ -149,7 +149,7 @@ public class YuriSubsystem extends Subsystem {
 
     private Action hoodUpdate() {
         return simply(() -> hood.set(hoodDebug == -1 ?
-            hoodLUT.get(getTargetDist()) : hoodDebug
+                hoodLUT.get(getTargetDist()) : hoodDebug
         ));
     }
 
@@ -160,21 +160,29 @@ public class YuriSubsystem extends Subsystem {
         return hoodMinAngle + t * (hoodMaxAngle - hoodMinAngle);
     }
 
-    private Pose getShooterPose() {
-        double theta = drive().getHeadingRad();
-
-        double x = drive().x() - shooterOffset * Math.cos(theta);
-        double y = drive().y() - shooterOffset * Math.sin(theta);
-
-        return new Pose(x, y, turret().getTurretAngle());
+    private double[] getShooterOffsetField(double h) {
+        double ox = -shooterOffsetX;
+        double oy = shooterOffsetY;
+        return new double[]{
+                ox * Math.cos(h) - oy * Math.sin(h),   // rx
+                ox * Math.sin(h) + oy * Math.cos(h)    // ry
+        };
     }
 
-    private double[] getShooterVel(double heading, Velocity vel) {
-        double rx = shooterOffsetX * Math.cos(heading)
-                - getShooterOffsetY * Math.sin(heading);
-        double ry = shooterOffsetX * Math.sin(heading)
-                - getShooterOffsetY * Math.cos(heading);
+    public Pose getShooterPose() {
+        double[] r = getShooterOffsetField(drive().getHeadingRad());
 
+        return new Pose(drive().x() + r[0], drive().y() + r[1], turret().getTurretAngle());
+
+    }
+
+    public double[] getShooterVel(Velocity vel, double heading) {
+        double[] r = getShooterOffsetField(heading);
+
+        return new double[]{
+                vel.vx - vel.omega * r[1],
+                vel.vy + vel.omega * r[0]
+        };
     }
 
     private double getTargetDist() {
@@ -184,10 +192,9 @@ public class YuriSubsystem extends Subsystem {
         return hivePose.distance(shooterPose);
     }
 
-    private double getTargetDist(Pose pose) {
-        Pose shooterPose = getShooterPose();
+    private double getTargetDist(Pose pose, Pose target) {
 
-        return pose.distance(shooterPose);
+        return target.distance(pose);
     }
 
     private double claulateAirtime(double distance) {
@@ -197,59 +204,48 @@ public class YuriSubsystem extends Subsystem {
         double term = distance * Math.tan(angle) - heightDiff;
         if (term <= 0) return 0;
 
-        return Math.sqrt(2 * term / 2);
+        return Math.sqrt(2 * term / g);
 
     }
 
-    private Pose velocityCompTarget(Pose target){
+    public Pose getVelCompPose() {
+        Pose target = drive().getTarget();
+        Pose shooter = getShooterPose();
+
         Pose guess = target;
         double airtime = 0;
+        double[] sv = getShooterVel(drive().getVelocity(), drive().getHeadingRad());
 
-        for (int i = 0; i <= 3; i ++){
-            airtime = claulateAirtime(getTargetDist(target));
-            guess =
+        for (int i = 0; i < 3; i++) {
+            airtime = claulateAirtime(getTargetDist(shooter, guess));
+            double t = airtime + latency;
+            guess = new Pose(
+                    target.x() - sv[0] * t,
+                    target.y() - sv[1] * t,
+                    0
+            );
         }
 
-        double turretVx = velocity.vx
-                + velocity.omega * shooterOffset * Math.sin(heading);
+        FataMain.getTelemetry().addData("airtime", airtime);
+        FataMain.getTelemetry().addData("compX", guess.x());
+        FataMain.getTelemetry().addData("compY", guess.y());
 
-        double turretVy = velocity.vy
-                - velocity.omega * shooterOffset * Math.cos(heading);
-
-
-        double compensatedX = target.x() - turretVx * airtime;
-        double compensatedY = target.y() - turretVy * airtime;
-
-        FataMain.getTelemetry().addData("Velocity X", velocity.vx);
-        FataMain.getTelemetry().addData("Velocity Y", velocity.vy);
-        FataMain.getTelemetry().addData("Angular Velocity", velocity.omega);
-        FataMain.getTelemetry().addData("Airtime", airtime);
-        FataMain.getTelemetry().addData("Turret Vx", turretVx);
-        FataMain.getTelemetry().addData("Turret Vy", turretVy);
-        FataMain.getTelemetry().addData("Compensation X", turretVx * airtime);
-        FataMain.getTelemetry().addData("Compensation Y", turretVy * airtime);
-
-        return new Pose(compensatedX, compensatedY, 0);
+        return guess;
     }
 
-    public Pose getCompPose(){
-
-
-
-        return lastResult;
+    public double getCompDist() {
+        return getTargetDist(getShooterPose(), getVelCompPose());
     }
 
     private Action stopperUpdate() {
         return simply(() -> stopper.set(stopperDebug == -1 ?
                 stopperPose.get() : stopperDebug));
     }
+
     private Pose getPassPose() {
         return drive().getPassTarget();
     }
 
-    public Pose getHiveTarget() {
-        return drive().getHive().getTarget(drive().x());
-    }
     private Action feedForward(Supplier<Double> yuriTarget) {
         return simply(() -> {
             bangPFController.setCurrentVelocity(getYuriVelocity());
@@ -279,36 +275,11 @@ public class YuriSubsystem extends Subsystem {
         return calcHoodAngle();
     }
 
-    private double calcScoreBallVelocity() {
-        boolean pass = turret().getTurretMode() == PASS;
-        double targetHeight = pass ? passHeight : hiveHeight;
-        double heightDiff = targetHeight - shooterHeight;
-        double hoodAngle = calcHoodAngle();
-
-        return (Math.sqrt((g * getTargetDist() * getTargetDist()) /
-                (2 * Math.pow(Math.cos(hoodAngle), 2)
-                        * (getTargetDist() * Math.tan(hoodAngle) - heightDiff))
-        ));
-    }
-
-    private double ballVelocityToDistance(double velocity) {
-        return (velocity * Math.cos(hoodMinAngle) / g) *
-                (velocity * Math.sin(hoodMinAngle) +
-                        Math.sqrt(
-                                Math.pow(velocity * Math.sin(hoodMinAngle), 2)
-                                        + 2 * g * shooterHeight
-                        ));
-    }
-
-    private double ballToYuriVelocity(double ballVelocity) {
-        return distanceToMotorLUT.get(Range.clip(ballVelocityToDistance(ballVelocity), 50 * cmToInches + 0.01, 300 * cmToInches - 0.01));
-    }
-
     private Action scoreCalc() {
         if (autoVelocity == -1)
             return setYuriTarget(
-                () -> motorLUT.get(getTargetDist())
-        );
+                    () -> motorLUT.get(getTargetDist())
+            );
         else return setYuriTarget(
                 FataMain.getCurrentOpMode().getType() == OpModeType.TELEOP ?
                         () -> motorLUT.get(getTargetDist()) :
@@ -346,8 +317,7 @@ public class YuriSubsystem extends Subsystem {
         if (ENum == -1) {
             target = overrideTarget == -1 ?
                     yuriTarget : () -> overrideTarget + offset;
-        }
-        else target = () -> ENum;
+        } else target = () -> ENum;
         return YuriConstants.power == 0 ?
                 feedForward(target) /*pf(yuriTarget)*/ :
                 simply(() -> yuriMotors.set(YuriConstants.power));
@@ -374,9 +344,9 @@ public class YuriSubsystem extends Subsystem {
         });
     }
 
-    public boolean isInVelocity(double accurecy){
+    public boolean isInVelocity(double accuracy) {
         if (getYuriTarget().get() == 0) return false;
-        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < accurecy;
+        return Math.abs(getYuriTarget().get() - getYuriVelocity()) < accuracy;
     }
 
     public Action setAutoVelocity(double autoVelocity) {

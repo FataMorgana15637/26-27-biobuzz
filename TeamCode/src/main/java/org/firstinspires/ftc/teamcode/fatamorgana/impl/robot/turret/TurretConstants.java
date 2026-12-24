@@ -13,4 +13,5 @@ public class TurretConstants {
     public static double overrideTarget = -1;
     public static double turretOffset = 0;
     public static double maxTick = 0.91;
+    public static double servoDelay = 0.0;
 }

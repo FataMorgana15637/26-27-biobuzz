@@ -6,6 +6,7 @@ import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.motors.MotorGroup;
@@ -33,6 +34,8 @@ public class bangPFtuner extends LinearOpMode {
             () -> ks,
             () -> pidSwitch
     );
+
+    ElapsedTime elapsedTime = new ElapsedTime();
     public static double target = 0;
 
     @Override
@@ -66,8 +69,9 @@ public class bangPFtuner extends LinearOpMode {
             motors.set((pfController.update() * 12) / voltageSensor.getVoltage());
 
             if (gamepad1.right_bumper){
-                intakeMotors.set(power);
-                transferMotor.set(power);
+                while (Math.abs(target - motors.getVelocity()) < 20){
+                    elapsedTime.reset();
+                }
             }else {
                 intakeMotors.set(0);
                 transferMotor.set(0);

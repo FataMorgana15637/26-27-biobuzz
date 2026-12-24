@@ -57,8 +57,7 @@ public abstract class FataOpMode extends LinearOpMode {
 
     protected abstract void initLoop();
 
-    protected abstract void onPlay() throws InterruptedException;
-
+    protected abstract void onPlay();
     protected abstract void onLoop();
 
     protected abstract void onStop();

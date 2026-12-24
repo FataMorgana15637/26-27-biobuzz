@@ -9,6 +9,7 @@ import static org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriSub
 import static utility.actionbase.actions.Actions.simply;
 
 import com.pedropathing.math.Pose;
+import com.pedropathing.math.Velocity;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoExGroup;
@@ -16,6 +17,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoExGroup;
 import org.firstinspires.ftc.teamcode.fatamorgana.FataMain;
 import org.firstinspires.ftc.teamcode.fatamorgana.api.robot.hardware.Subsystem;
 import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.drive.Hive;
+import org.firstinspires.ftc.teamcode.fatamorgana.impl.robot.yuri.YuriConstants;
 
 import java.util.function.Supplier;
 
@@ -96,7 +98,7 @@ public class TurretSubsystem extends Subsystem {
     }
 
     public double getTurretAngle() {
-        return turretServos.get();
+        return target.get();
     }
 
     private double getDegreesTo(Pose target) {
@@ -112,6 +114,22 @@ public class TurretSubsystem extends Subsystem {
         return angle;
     }
 
+    private double getVelocityDegrees(){
+        Pose comp = yuri().getVelCompPose();
+        Pose shooter = yuri().getShooterPose();
+        Velocity vel = drive().getVelocity();
+        double heading = drive().getHeadingRad();
+        double[] sv = yuri().getShooterVel(vel, heading);
+
+        double predX = shooter.x() + sv[0] * servoDelay;
+        double predY = shooter.y() + sv[1] * servoDelay;
+        double predHeading = heading + vel.omega * servoDelay; // omega in rad/s
+
+        double fieldAngle = Math.atan2(comp.y() - predY, comp.x() - predX);
+        double robotAngle = Math.toDegrees(fieldAngle - predHeading);
+        return ((robotAngle % 360) + 360) % 360;
+    }
+
     public void setTarget(Supplier<Double> target) {
         this.target = target;
     }
@@ -124,8 +142,8 @@ public class TurretSubsystem extends Subsystem {
         return simply(() -> setTarget(
                 () -> turret().getDegreesTo(
                         drive().getTarget()
-//                        yuri().getCompPose()
                 )
+//                () -> getVelocityDegrees()
         ));
     }
 
